@@ -1,0 +1,243 @@
+{
+  "solcVersion": "0.8.26",
+  "storage": [],
+  "types": {
+    "t_address": {
+      "label": "address",
+      "numberOfBytes": "20"
+    },
+    "t_bool": {
+      "label": "bool",
+      "numberOfBytes": "1"
+    },
+    "t_contract(IERC7984)45510": {
+      "label": "contract IERC7984",
+      "numberOfBytes": "20"
+    },
+    "t_mapping(t_uint128,t_bool)": {
+      "label": "mapping(uint128 => bool)",
+      "numberOfBytes": "32"
+    },
+    "t_struct(ERC7984ForwarderContextStorage)49057_storage": {
+      "label": "struct ERC7984ForwarderContext.ERC7984ForwarderContextStorage",
+      "members": [
+        {
+          "label": "trustedForwarder",
+          "type": "t_address",
+          "offset": 0,
+          "slot": "0"
+        }
+      ],
+      "numberOfBytes": "32"
+    },
+    "t_struct(ERC7984NotePoolStorage)45876_storage": {
+      "label": "struct ERC7984NotePool.ERC7984NotePoolStorage",
+      "members": [
+        {
+          "label": "asset",
+          "type": "t_contract(IERC7984)45510",
+          "offset": 0,
+          "slot": "0"
+        },
+        {
+          "label": "key",
+          "type": "t_userDefinedValueType(gtUint128)4744",
+          "offset": 0,
+          "slot": "1"
+        },
+        {
+          "label": "outstanding",
+          "type": "t_userDefinedValueType(gtUint256)4746",
+          "offset": 0,
+          "slot": "2"
+        },
+        {
+          "label": "zero",
+          "type": "t_userDefinedValueType(gtUint256)4746",
+          "offset": 0,
+          "slot": "3"
+        },
+        {
+          "label": "spent",
+          "type": "t_mapping(t_uint128,t_bool)",
+          "offset": 0,
+          "slot": "4"
+        },
+        {
+          "label": "noteConfirmations",
+          "type": "t_uint32",
+          "offset": 0,
+          "slot": "5"
+        }
+      ],
+      "numberOfBytes": "192"
+    },
+    "t_struct(InitializableStorage)128_storage": {
+      "label": "struct Initializable.InitializableStorage",
+      "members": [
+        {
+          "label": "_initialized",
+          "type": "t_uint64",
+          "offset": 0,
+          "slot": "0"
+        },
+        {
+          "label": "_initializing",
+          "type": "t_bool",
+          "offset": 8,
+          "slot": "0"
+        }
+      ],
+      "numberOfBytes": "32"
+    },
+    "t_struct(Ownable2StepStorage)13_storage": {
+      "label": "struct Ownable2StepUpgradeable.Ownable2StepStorage",
+      "members": [
+        {
+          "label": "_pendingOwner",
+          "type": "t_address",
+          "offset": 0,
+          "slot": "0"
+        }
+      ],
+      "numberOfBytes": "32"
+    },
+    "t_struct(OwnableStorage)68_storage": {
+      "label": "struct OwnableUpgradeable.OwnableStorage",
+      "members": [
+        {
+          "label": "_owner",
+          "type": "t_address",
+          "offset": 0,
+          "slot": "0"
+        }
+      ],
+      "numberOfBytes": "32"
+    },
+    "t_uint128": {
+      "label": "uint128",
+      "numberOfBytes": "16"
+    },
+    "t_uint32": {
+      "label": "uint32",
+      "numberOfBytes": "4"
+    },
+    "t_uint64": {
+      "label": "uint64",
+      "numberOfBytes": "8"
+    },
+    "t_userDefinedValueType(gtUint128)4744": {
+      "label": "gtUint128",
+      "numberOfBytes": "32",
+      "underlying": "t_uint256"
+    },
+    "t_userDefinedValueType(gtUint256)4746": {
+      "label": "gtUint256",
+      "numberOfBytes": "32",
+      "underlying": "t_uint256"
+    },
+    "t_uint256": {
+      "label": "uint256"
+    }
+  },
+  "namespaces": {
+    "erc7201:bubble.storage.ERC7984ForwarderContext": [
+      {
+        "contract": "ERC7984ForwarderContext",
+        "label": "trustedForwarder",
+        "type": "t_address",
+        "src": "contracts/utils/ERC7984ForwarderContext.sol:25",
+        "offset": 0,
+        "slot": "0"
+      }
+    ],
+    "erc7201:bubble.storage.ERC7984NotePool": [
+      {
+        "contract": "ERC7984NotePool",
+        "label": "asset",
+        "type": "t_contract(IERC7984)45510",
+        "src": "contracts/notes/ERC7984NotePool.sol:50",
+        "offset": 0,
+        "slot": "0"
+      },
+      {
+        "contract": "ERC7984NotePool",
+        "label": "key",
+        "type": "t_userDefinedValueType(gtUint128)4744",
+        "src": "contracts/notes/ERC7984NotePool.sol:53",
+        "offset": 0,
+        "slot": "1"
+      },
+      {
+        "contract": "ERC7984NotePool",
+        "label": "outstanding",
+        "type": "t_userDefinedValueType(gtUint256)4746",
+        "src": "contracts/notes/ERC7984NotePool.sol:56",
+        "offset": 0,
+        "slot": "2"
+      },
+      {
+        "contract": "ERC7984NotePool",
+        "label": "zero",
+        "type": "t_userDefinedValueType(gtUint256)4746",
+        "src": "contracts/notes/ERC7984NotePool.sol:58",
+        "offset": 0,
+        "slot": "3"
+      },
+      {
+        "contract": "ERC7984NotePool",
+        "label": "spent",
+        "type": "t_mapping(t_uint128,t_bool)",
+        "src": "contracts/notes/ERC7984NotePool.sol:60",
+        "offset": 0,
+        "slot": "4"
+      },
+      {
+        "contract": "ERC7984NotePool",
+        "label": "noteConfirmations",
+        "type": "t_uint32",
+        "src": "contracts/notes/ERC7984NotePool.sol:62",
+        "offset": 0,
+        "slot": "5"
+      }
+    ],
+    "erc7201:openzeppelin.storage.Ownable2Step": [
+      {
+        "contract": "Ownable2StepUpgradeable",
+        "label": "_pendingOwner",
+        "type": "t_address",
+        "src": "@openzeppelin/contracts-upgradeable/access/Ownable2StepUpgradeable.sol:29",
+        "offset": 0,
+        "slot": "0"
+      }
+    ],
+    "erc7201:openzeppelin.storage.Ownable": [
+      {
+        "contract": "OwnableUpgradeable",
+        "label": "_owner",
+        "type": "t_address",
+        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:24",
+        "offset": 0,
+        "slot": "0"
+      }
+    ],
+    "erc7201:openzeppelin.storage.Initializable": [
+      {
+        "contract": "Initializable",
+        "label": "_initialized",
+        "type": "t_uint64",
+        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:69",
+        "offset": 0,
+        "slot": "0"
+      },
+      {
+        "contract": "Initializable",
+        "label": "_initializing",
+        "type": "t_bool",
+        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:73",
+        "offset": 8,
+        "slot": "0"
+      }
+    ]
+  }
+}

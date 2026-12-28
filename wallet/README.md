@@ -1,6 +1,8 @@
 # Bubble wallet contracts
 
-Hardhat project for private ERC20 contracts (UUPS upgradeable proxies) with MPC integration.
+Hardhat project for the ERC-7984 confidential tokens on Bubble (MPC): the confidential ERC-20 wrapper
+(`ConfidentialERC20Wrapper`), its note pool (`ConfidentialNotePool`), their gasless forwarders and the factory that
+deploys them (`ConfidentialERC20WrapperFactory`). Both contracts are UUPS proxies.
 
 ## Package manager
 
@@ -29,38 +31,31 @@ npm test
 skipped there, because they need Bubble host contracts on the connected chain and a funded
 account — the local network has no Bubble deployment.
 
-## Try it end to end
-
-```bash
-MNEMONIC="..." npm run demo:live
-```
-
-Deploys a private ERC20, shields underlying tokens, transfers an amount that never appears in
-calldata, and reads both balances back — each with its owner's own key. Defaults to Sepolia; for
-another network use `npx hardhat run scripts/run-private-erc20-live.ts --network <name>`.
-
 ## Running the integration tests
 
 They need two things:
 
 - `MNEMONIC` — a funded account on the target chain, in `.env`
 - a chain with a Bubble deployment: Ethereum (`1`), Polygon (`137`), Arbitrum (`42161`),
-  Sepolia (`11155111`), Arbitrum Sepolia (`421614`)
+  Sepolia (`11155111`), Arbitrum Sepolia (`421614`), Celo (`42220`), Avalanche (`43114`),
+  Robinhood Chain (`4663`)
 
 ```bash
-MNEMONIC="..." npx hardhat test --network sepolia
+MNEMONIC="..." npm run test:erc7984:arbitrum-sepolia
 ```
 
-The supported-chain list is read from the installed `BubbleAddresses.sol`, so it stays in step
-with the Solidity library. On any other chain the integration suites report why they skipped.
+The note-pool suites also need off-chain note burns, which the Arbitrum Sepolia testnet runs.
+
+The Bubble addresses come from the installed `BubbleAddresses.sol`. On the local network the integration suites skip;
+on a public network they need `MNEMONIC` and fail without it.
 
 ## RPC endpoints
 
 Public networks default to Alchemy and need `ALCHEMY_API_KEY`. To use a different endpoint, set
 `<NETWORK>_RPC_URL`, where `<NETWORK>` is the Hardhat network name uppercased with hyphens as
 underscores — `SEPOLIA_RPC_URL`, `SEPOLIA_ARBITRUM_RPC_URL`, `ARBITRUM_RPC_URL`,
-`POLYGON_RPC_URL`, `ETHEREUM_RPC_URL`. That
-takes precedence, so no Alchemy account is needed.
+`POLYGON_RPC_URL`, `ETHEREUM_RPC_URL`, `CELO_RPC_URL`, `AVALANCHE_RPC_URL`,
+`ROBINHOOD_RPC_URL`. That takes precedence, so no Alchemy account is needed.
 
 ## Dependency pinning
 
@@ -70,13 +65,16 @@ Packages that affect **compiled bytecode**, **storage layout**, **compiler outpu
 | --- | --- | --- |
 | `@openzeppelin/contracts` | 5.4.0 | Imported Solidity libraries; bytecode and proxy helpers |
 | `@openzeppelin/contracts-upgradeable` | 5.4.0 | Upgradeable bases (`UUPSUpgradeable`, `Ownable2Step`, …) |
-| `@openzeppelin/hardhat-upgrades` | 3.9.1 | `deployProxy`, `prepareUpgrade`, storage validation |
+| `@openzeppelin/hardhat-upgrades` | 3.9.1 | Upgrade-safety validation in `npm run test:layout` |
+| `@openzeppelin/upgrades-core` | 1.44.2 | Storage-layout extraction and comparison in `npm run test:layout` |
 | `solc` | 0.8.26 | Must match `hardhat.config.ts` `solidity.version` and contract `pragma solidity ^0.8.26` |
 | `hardhat` | 2.27.1 | Compile/deploy/test runner |
-| `soda-bubble-sdk` | 0.0.11 | MPC/crypto integration used in scripts and tests |
-| `@sodalabs/bubble-core-contracts` | git ref `initial-version` | Shared on-chain primitives (commit resolved in lockfile) |
+| `soda-bubble-sdk` | 0.0.11 | MPC/crypto integration used in tests (needs `ethereumjs-util` at runtime, which it does not declare) |
+| `@sodalabs/bubble-core-contracts` | git commit `e6704250` (release 0.1.1) | Shared on-chain primitives, including the transient insert grant and the note API (`verifyNote`, `oprfMint`, `releaseBlock`, `permit` with confirmations), with the addresses of every supported Bubble chain |
 
-When bumping any pinned package, re-run `npm install`, `npm run compile`, and the full test suite. For OpenZeppelin contract bumps, run `prepare-upgrade` / storage checks against live proxy addresses before mainnet Safe transactions.
+The Bubble addresses are compiled into the bytecode, so upgrade a proxy only to an implementation built with the same addresses.
+
+When bumping any pinned package, re-run `npm install`, `npm run compile`, and the full test suite. `npm run test:layout` checks the ERC-7201 namespace constants, runs OpenZeppelin's upgrade-safety validation on `ConfidentialERC20Wrapper` and `ConfidentialNotePool`, and compares their storage layout, including the members of every struct, with the snapshots in `test/fixtures/`. Any layout change fails it. Regenerate the snapshots with `UPDATE_LAYOUT_SNAPSHOT=1 npm run test:layout` in two cases only: after an append, once a run without the variable fails on the "Storage layout changed" assertion alone, or for a change that no live proxy will be upgraded across. A run with the variable set overwrites the snapshots before comparing, so it passes for any change.
 
 `@openzeppelin/hardhat-upgrades` 3.x is the OpenZeppelin Contracts **v5** upgrades plugin line; it validates upgrades against the pinned `@openzeppelin/contracts*` versions in this project, not a separate OZ peer dependency.
 
@@ -86,5 +84,34 @@ When bumping any pinned package, re-run `npm install`, `npm run compile`, and th
 | --- | --- |
 | `npm run compile` | Compile contracts |
 | `npm test` | Run Hardhat tests |
+| `npm run test:layout` | Storage-layout and upgrade-safety check of the deployable ERC-7984 contracts |
+| `npm run test:erc7984:arbitrum-sepolia` | ERC-7984 core, observers, MPC decryption requests, ERC-20 wrapper, wrapper denylist, wrapper recovery, disclosure, wrapper pause, note pool, gasless note pool, gasless token, gasless extensions, wrap-with-permit and deployable token factory suites on Arbitrum Sepolia |
+| `MIN_NOTE_CONFIRMATIONS=<n> npm run deploy:confidential-factory:arbitrum-sepolia` | Deploy the `ConfidentialERC20Wrapper` and `ConfidentialNotePool` implementations and `ConfidentialERC20WrapperFactory` |
+| `npm run create:confidential-token:arbitrum-sepolia` | Create a token, its note pool and their forwarders through the factory (settings in the script's header) |
+| `MIN_NOTE_CONFIRMATIONS=5 npm run deploy:confidential-factory:sepolia` | The same deployment on Ethereum Sepolia |
+| `NOTE_CONFIRMATIONS=10 npm run create:confidential-token:sepolia` | Create a token on Ethereum Sepolia (settings in the script's header) |
+| `MIN_NOTE_CONFIRMATIONS=20 npm run deploy:confidential-factory:arbitrum` | The same deployment on Arbitrum One (confirmations count L2 blocks, about 0.25 s each) |
+| `NOTE_CONFIRMATIONS=20 npm run create:confidential-token:arbitrum` | Create a token on Arbitrum One (settings in the script's header) |
+| `MIN_NOTE_CONFIRMATIONS=5 npm run deploy:confidential-factory:celo` | The same deployment on Celo mainnet (1 s blocks) |
+| `NOTE_CONFIRMATIONS=10 npm run create:confidential-token:celo` | Create a token on Celo mainnet (settings in the script's header) |
+| `MIN_NOTE_CONFIRMATIONS=3 npm run deploy:confidential-factory:avalanche` | The same deployment on Avalanche C-Chain (single-slot finality) |
+| `NOTE_CONFIRMATIONS=5 npm run create:confidential-token:avalanche` | Create a token on Avalanche C-Chain (settings in the script's header) |
+| `MIN_NOTE_CONFIRMATIONS=10 npm run deploy:confidential-factory:polygon` | The same deployment on Polygon PoS (1.5 s blocks, milestone finality) |
+| `NOTE_CONFIRMATIONS=16 npm run create:confidential-token:polygon` | Create a token on Polygon PoS (settings in the script's header) |
+| `MIN_NOTE_CONFIRMATIONS=4 npm run deploy:confidential-factory:ethereum` | The same deployment on Ethereum mainnet (12 s slots) |
+| `NOTE_CONFIRMATIONS=4 npm run create:confidential-token:ethereum` | Create a token on Ethereum mainnet (settings in the script's header) |
+| `MIN_NOTE_CONFIRMATIONS=50 npm run deploy:confidential-factory:robinhood` | The same deployment on Robinhood Chain (an Arbitrum Orbit chain; confirmations count L2 blocks, about 0.1 s each) |
+| `NOTE_CONFIRMATIONS=50 npm run create:confidential-token:robinhood` | Create a token on Robinhood Chain (settings in the script's header) |
 
-See `package.json` for network-specific deploy, verify, and balance scripts.
+A note is released to its owner `NOTE_CONFIRMATIONS` blocks after its mint. The pool owner can change the count
+for new notes with `setNoteConfirmations`; `MIN_NOTE_CONFIRMATIONS` is fixed in the pool implementation.
+
+The underlying of a confidential token must be an ERC-20 whose transfers move exactly the requested amount and whose
+balances do not rebase.
+
+`scripts/deploy-tusdc.ts` deploys the test USDC (`RECORD_AS=gaslessTestToken` records it). Deployments are recorded in
+`scripts/deployments/<network>.json`.
+
+The deploy scripts do not verify source. Verify on the explorer by hand with
+`npx hardhat verify --network <network> <address> [constructor args]`: the implementations and the factory first, then
+the ERC-1967 proxies. On Robinhood Chain, verify the proxies as described in `hardhat.config.ts`.
