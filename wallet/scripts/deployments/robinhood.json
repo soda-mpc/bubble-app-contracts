@@ -1,0 +1,65 @@
+{
+  "network": "robinhood",
+  "chainId": 4663,
+  "confidentialFactory": {
+    "tokenImplementation": "0x0601eF21219D306fAF46dd16A17C947cEa324FBD",
+    "poolImplementation": "0xE7Bc1a2A2633A1fA4E361f98C4841Cc3c58B94CD",
+    "minNoteConfirmations": 50,
+    "factory": "0x282340315eEbd60EeB49afa09b46b4CD81989E44",
+    "blockNumber": 139426126,
+    "deployedAt": "2026-12-16T10:29:11.576Z"
+  },
+  "confidentialTokens": {
+    "cUSDG": {
+      "token": "0x82b9CEb1962A9D2E5c3ae0b5c77Daa3cd20227d9",
+      "tokenForwarder": "0x59468b198b519F62F03038040A0D2733f15c8b59",
+      "pool": "0xcbffB7aC1C98810dF16b484a305B321Aa1FFFA89",
+      "poolForwarder": "0x6707961c1627D3F12ed0A72efcA52b794b5Fd96b",
+      "underlying": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "name": "Confidential Global Dollar",
+      "symbol": "cUSDG",
+      "owner": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "pauser": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "noteConfirmations": 50,
+      "underlyingDenyListSelector": "0xe5839836",
+      "contractURI": "",
+      "factory": "0x282340315eEbd60EeB49afa09b46b4CD81989E44",
+      "blockNumber": 139426191,
+      "transactionHash": "0x282c1438d9040ee0859f7fca151d34b6049a753b89a1527a51c211293e77e743"
+    },
+    "cWETH": {
+      "token": "0xB48A192f6EEde2E29FEd975f34C1DeBA94Fe9Ea6",
+      "tokenForwarder": "0x267EF576D3c9f27914383c81c7E7e382d41AE8D0",
+      "pool": "0x0325B8454547C54B92D3a2ee0f6cdfB496A9799D",
+      "poolForwarder": "0x4479A9926F1f62bb04C77e3ebEf0b41F485cEf7b",
+      "underlying": "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
+      "name": "Confidential Wrapped Ether",
+      "symbol": "cWETH",
+      "owner": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "pauser": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "noteConfirmations": 50,
+      "underlyingDenyListSelector": "0x00000000",
+      "contractURI": "",
+      "factory": "0x282340315eEbd60EeB49afa09b46b4CD81989E44",
+      "blockNumber": 139426219,
+      "transactionHash": "0xeab393759d899d1bc57ce21be6b238a79a8ddc188d2d9bfbb151d3784f1bc2e1"
+    },
+    "ccbBTC": {
+      "token": "0xF239a4eC22ada60A8bbf486db0a1C9642e13D284",
+      "tokenForwarder": "0x1c5b1405aC2fdB38bef6D06884409a22178B4037",
+      "pool": "0xA431506d6B562C5AbFdbD2F92A785b708A082A77",
+      "poolForwarder": "0x77343371F167E1CD349385be94626131Eb4F9625",
+      "underlying": "0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4",
+      "name": "Confidential Coinbase Wrapped BTC",
+      "symbol": "ccbBTC",
+      "owner": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "pauser": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "noteConfirmations": 50,
+      "underlyingDenyListSelector": "0xe5839836",
+      "contractURI": "",
+      "factory": "0x282340315eEbd60EeB49afa09b46b4CD81989E44",
+      "blockNumber": 139426242,
+      "transactionHash": "0xf78e86babf5c1ecaea0fb59128a05e2bf5dfacf46bbe1d16ba80fb5465d71ea7"
+    }
+  }
+}

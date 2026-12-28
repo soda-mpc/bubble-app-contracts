@@ -1,0 +1,552 @@
+{
+  "solcVersion": "0.8.26",
+  "storage": [],
+  "types": {
+    "t_address": {
+      "label": "address",
+      "numberOfBytes": "20"
+    },
+    "t_array(t_uint256)dyn_storage": {
+      "label": "uint256[]",
+      "numberOfBytes": "32"
+    },
+    "t_bool": {
+      "label": "bool",
+      "numberOfBytes": "1"
+    },
+    "t_bytes32": {
+      "label": "bytes32",
+      "numberOfBytes": "32"
+    },
+    "t_bytes4": {
+      "label": "bytes4",
+      "numberOfBytes": "4"
+    },
+    "t_contract(IERC20)924": {
+      "label": "contract IERC20",
+      "numberOfBytes": "20"
+    },
+    "t_mapping(t_address,t_mapping(t_address,t_uint48))": {
+      "label": "mapping(address => mapping(address => uint48))",
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_address,t_uint256)": {
+      "label": "mapping(address => uint256)",
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_address,t_uint48)": {
+      "label": "mapping(address => uint48)",
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_address,t_userDefinedValueType(gtUint256)4746)": {
+      "label": "mapping(address => gtUint256)",
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_bytes32,t_struct(ParkedUnwrap)48017_storage)": {
+      "label": "mapping(bytes32 => struct ERC7984ERC20Wrapper.ParkedUnwrap)",
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_bytes32,t_struct(UnwrapRequest)48009_storage)": {
+      "label": "mapping(bytes32 => struct ERC7984ERC20Wrapper.UnwrapRequest)",
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint256,t_array(t_uint256)dyn_storage)": {
+      "label": "mapping(uint256 => uint256[])",
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint256,t_bytes4)": {
+      "label": "mapping(uint256 => bytes4)",
+      "numberOfBytes": "32"
+    },
+    "t_string_storage": {
+      "label": "string",
+      "numberOfBytes": "32"
+    },
+    "t_struct(ERC7984ERC20WrapperDenylistStorage)48313_storage": {
+      "label": "struct ERC7984ERC20WrapperDenylist.ERC7984ERC20WrapperDenylistStorage",
+      "members": [
+        {
+          "label": "blockedSince",
+          "type": "t_mapping(t_address,t_uint256)",
+          "offset": 0,
+          "slot": "0"
+        },
+        {
+          "label": "underlyingDenyListSelector",
+          "type": "t_bytes4",
+          "offset": 0,
+          "slot": "1"
+        }
+      ],
+      "numberOfBytes": "64"
+    },
+    "t_struct(ERC7984ERC20WrapperStorage)48036_storage": {
+      "label": "struct ERC7984ERC20Wrapper.ERC7984ERC20WrapperStorage",
+      "members": [
+        {
+          "label": "underlying",
+          "type": "t_contract(IERC20)924",
+          "offset": 0,
+          "slot": "0"
+        },
+        {
+          "label": "decimals",
+          "type": "t_uint8",
+          "offset": 20,
+          "slot": "0"
+        },
+        {
+          "label": "unwrapRequests",
+          "type": "t_mapping(t_bytes32,t_struct(UnwrapRequest)48009_storage)",
+          "offset": 0,
+          "slot": "1"
+        },
+        {
+          "label": "parked",
+          "type": "t_mapping(t_bytes32,t_struct(ParkedUnwrap)48017_storage)",
+          "offset": 0,
+          "slot": "2"
+        },
+        {
+          "label": "parkedTotal",
+          "type": "t_uint256",
+          "offset": 0,
+          "slot": "3"
+        }
+      ],
+      "numberOfBytes": "128"
+    },
+    "t_struct(ERC7984ForwarderContextStorage)49057_storage": {
+      "label": "struct ERC7984ForwarderContext.ERC7984ForwarderContextStorage",
+      "members": [
+        {
+          "label": "trustedForwarder",
+          "type": "t_address",
+          "offset": 0,
+          "slot": "0"
+        }
+      ],
+      "numberOfBytes": "32"
+    },
+    "t_struct(ERC7984PausableStorage)48824_storage": {
+      "label": "struct ERC7984Pausable.ERC7984PausableStorage",
+      "members": [
+        {
+          "label": "pauser",
+          "type": "t_address",
+          "offset": 0,
+          "slot": "0"
+        }
+      ],
+      "numberOfBytes": "32"
+    },
+    "t_struct(ERC7984Storage)47524_storage": {
+      "label": "struct ERC7984.ERC7984Storage",
+      "members": [
+        {
+          "label": "balances",
+          "type": "t_mapping(t_address,t_userDefinedValueType(gtUint256)4746)",
+          "offset": 0,
+          "slot": "0"
+        },
+        {
+          "label": "operators",
+          "type": "t_mapping(t_address,t_mapping(t_address,t_uint48))",
+          "offset": 0,
+          "slot": "1"
+        },
+        {
+          "label": "totalSupply",
+          "type": "t_userDefinedValueType(gtUint256)4746",
+          "offset": 0,
+          "slot": "2"
+        },
+        {
+          "label": "zero",
+          "type": "t_userDefinedValueType(gtUint256)4746",
+          "offset": 0,
+          "slot": "3"
+        },
+        {
+          "label": "name",
+          "type": "t_string_storage",
+          "offset": 0,
+          "slot": "4"
+        },
+        {
+          "label": "symbol",
+          "type": "t_string_storage",
+          "offset": 0,
+          "slot": "5"
+        },
+        {
+          "label": "contractURI",
+          "type": "t_string_storage",
+          "offset": 0,
+          "slot": "6"
+        }
+      ],
+      "numberOfBytes": "224"
+    },
+    "t_struct(InitializableStorage)128_storage": {
+      "label": "struct Initializable.InitializableStorage",
+      "members": [
+        {
+          "label": "_initialized",
+          "type": "t_uint64",
+          "offset": 0,
+          "slot": "0"
+        },
+        {
+          "label": "_initializing",
+          "type": "t_bool",
+          "offset": 8,
+          "slot": "0"
+        }
+      ],
+      "numberOfBytes": "32"
+    },
+    "t_struct(MpcDecryptionRequestsStorage)49148_storage": {
+      "label": "struct MpcDecryptionRequests.MpcDecryptionRequestsStorage",
+      "members": [
+        {
+          "label": "lastRequestId",
+          "type": "t_uint256",
+          "offset": 0,
+          "slot": "0"
+        },
+        {
+          "label": "handles",
+          "type": "t_mapping(t_uint256,t_array(t_uint256)dyn_storage)",
+          "offset": 0,
+          "slot": "1"
+        },
+        {
+          "label": "callbacks",
+          "type": "t_mapping(t_uint256,t_bytes4)",
+          "offset": 0,
+          "slot": "2"
+        }
+      ],
+      "numberOfBytes": "96"
+    },
+    "t_struct(Ownable2StepStorage)13_storage": {
+      "label": "struct Ownable2StepUpgradeable.Ownable2StepStorage",
+      "members": [
+        {
+          "label": "_pendingOwner",
+          "type": "t_address",
+          "offset": 0,
+          "slot": "0"
+        }
+      ],
+      "numberOfBytes": "32"
+    },
+    "t_struct(OwnableStorage)68_storage": {
+      "label": "struct OwnableUpgradeable.OwnableStorage",
+      "members": [
+        {
+          "label": "_owner",
+          "type": "t_address",
+          "offset": 0,
+          "slot": "0"
+        }
+      ],
+      "numberOfBytes": "32"
+    },
+    "t_struct(ParkedUnwrap)48017_storage": {
+      "label": "struct ERC7984ERC20Wrapper.ParkedUnwrap",
+      "members": [
+        {
+          "label": "holder",
+          "type": "t_address",
+          "offset": 0,
+          "slot": "0"
+        },
+        {
+          "label": "receiver",
+          "type": "t_address",
+          "offset": 0,
+          "slot": "1"
+        },
+        {
+          "label": "amount",
+          "type": "t_uint256",
+          "offset": 0,
+          "slot": "2"
+        }
+      ],
+      "numberOfBytes": "96"
+    },
+    "t_struct(PausableStorage)279_storage": {
+      "label": "struct PausableUpgradeable.PausableStorage",
+      "members": [
+        {
+          "label": "_paused",
+          "type": "t_bool",
+          "offset": 0,
+          "slot": "0"
+        }
+      ],
+      "numberOfBytes": "32"
+    },
+    "t_struct(UnwrapRequest)48009_storage": {
+      "label": "struct ERC7984ERC20Wrapper.UnwrapRequest",
+      "members": [
+        {
+          "label": "requester",
+          "type": "t_address",
+          "offset": 0,
+          "slot": "0"
+        },
+        {
+          "label": "holder",
+          "type": "t_address",
+          "offset": 0,
+          "slot": "1"
+        },
+        {
+          "label": "amount",
+          "type": "t_userDefinedValueType(gtUint256)4746",
+          "offset": 0,
+          "slot": "2"
+        }
+      ],
+      "numberOfBytes": "96"
+    },
+    "t_uint256": {
+      "label": "uint256"
+    },
+    "t_uint48": {
+      "label": "uint48",
+      "numberOfBytes": "6"
+    },
+    "t_uint64": {
+      "label": "uint64",
+      "numberOfBytes": "8"
+    },
+    "t_uint8": {
+      "label": "uint8",
+      "numberOfBytes": "1"
+    },
+    "t_userDefinedValueType(gtUint256)4746": {
+      "label": "gtUint256",
+      "numberOfBytes": "32",
+      "underlying": "t_uint256"
+    }
+  },
+  "namespaces": {
+    "erc7201:openzeppelin.storage.Ownable2Step": [
+      {
+        "contract": "Ownable2StepUpgradeable",
+        "label": "_pendingOwner",
+        "type": "t_address",
+        "src": "@openzeppelin/contracts-upgradeable/access/Ownable2StepUpgradeable.sol:29",
+        "offset": 0,
+        "slot": "0"
+      }
+    ],
+    "erc7201:openzeppelin.storage.Ownable": [
+      {
+        "contract": "OwnableUpgradeable",
+        "label": "_owner",
+        "type": "t_address",
+        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:24",
+        "offset": 0,
+        "slot": "0"
+      }
+    ],
+    "erc7201:bubble.storage.ERC7984ForwarderContext": [
+      {
+        "contract": "ERC7984ForwarderContext",
+        "label": "trustedForwarder",
+        "type": "t_address",
+        "src": "contracts/utils/ERC7984ForwarderContext.sol:25",
+        "offset": 0,
+        "slot": "0"
+      }
+    ],
+    "erc7201:bubble.storage.ERC7984Pausable": [
+      {
+        "contract": "ERC7984Pausable",
+        "label": "pauser",
+        "type": "t_address",
+        "src": "contracts/token/ERC7984/extensions/ERC7984Pausable.sol:27",
+        "offset": 0,
+        "slot": "0"
+      }
+    ],
+    "erc7201:openzeppelin.storage.Pausable": [
+      {
+        "contract": "PausableUpgradeable",
+        "label": "_paused",
+        "type": "t_bool",
+        "src": "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol:21",
+        "offset": 0,
+        "slot": "0"
+      }
+    ],
+    "erc7201:bubble.storage.ERC7984ERC20WrapperDenylist": [
+      {
+        "contract": "ERC7984ERC20WrapperDenylist",
+        "label": "blockedSince",
+        "type": "t_mapping(t_address,t_uint256)",
+        "src": "contracts/token/ERC7984/extensions/ERC7984ERC20WrapperDenylist.sol:53",
+        "offset": 0,
+        "slot": "0"
+      },
+      {
+        "contract": "ERC7984ERC20WrapperDenylist",
+        "label": "underlyingDenyListSelector",
+        "type": "t_bytes4",
+        "src": "contracts/token/ERC7984/extensions/ERC7984ERC20WrapperDenylist.sol:55",
+        "offset": 0,
+        "slot": "1"
+      }
+    ],
+    "erc7201:bubble.storage.ERC7984ERC20Wrapper": [
+      {
+        "contract": "ERC7984ERC20Wrapper",
+        "label": "underlying",
+        "type": "t_contract(IERC20)924",
+        "src": "contracts/token/ERC7984/extensions/ERC7984ERC20Wrapper.sol:65",
+        "offset": 0,
+        "slot": "0"
+      },
+      {
+        "contract": "ERC7984ERC20Wrapper",
+        "label": "decimals",
+        "type": "t_uint8",
+        "src": "contracts/token/ERC7984/extensions/ERC7984ERC20Wrapper.sol:66",
+        "offset": 20,
+        "slot": "0"
+      },
+      {
+        "contract": "ERC7984ERC20Wrapper",
+        "label": "unwrapRequests",
+        "type": "t_mapping(t_bytes32,t_struct(UnwrapRequest)48009_storage)",
+        "src": "contracts/token/ERC7984/extensions/ERC7984ERC20Wrapper.sol:67",
+        "offset": 0,
+        "slot": "1"
+      },
+      {
+        "contract": "ERC7984ERC20Wrapper",
+        "label": "parked",
+        "type": "t_mapping(t_bytes32,t_struct(ParkedUnwrap)48017_storage)",
+        "src": "contracts/token/ERC7984/extensions/ERC7984ERC20Wrapper.sol:68",
+        "offset": 0,
+        "slot": "2"
+      },
+      {
+        "contract": "ERC7984ERC20Wrapper",
+        "label": "parkedTotal",
+        "type": "t_uint256",
+        "src": "contracts/token/ERC7984/extensions/ERC7984ERC20Wrapper.sol:69",
+        "offset": 0,
+        "slot": "3"
+      }
+    ],
+    "erc7201:bubble.storage.MpcDecryptionRequests": [
+      {
+        "contract": "MpcDecryptionRequests",
+        "label": "lastRequestId",
+        "type": "t_uint256",
+        "src": "contracts/utils/MpcDecryptionRequests.sol:31",
+        "offset": 0,
+        "slot": "0"
+      },
+      {
+        "contract": "MpcDecryptionRequests",
+        "label": "handles",
+        "type": "t_mapping(t_uint256,t_array(t_uint256)dyn_storage)",
+        "src": "contracts/utils/MpcDecryptionRequests.sol:32",
+        "offset": 0,
+        "slot": "1"
+      },
+      {
+        "contract": "MpcDecryptionRequests",
+        "label": "callbacks",
+        "type": "t_mapping(t_uint256,t_bytes4)",
+        "src": "contracts/utils/MpcDecryptionRequests.sol:34",
+        "offset": 0,
+        "slot": "2"
+      }
+    ],
+    "erc7201:bubble.storage.ERC7984": [
+      {
+        "contract": "ERC7984",
+        "label": "balances",
+        "type": "t_mapping(t_address,t_userDefinedValueType(gtUint256)4746)",
+        "src": "contracts/token/ERC7984/ERC7984.sol:32",
+        "offset": 0,
+        "slot": "0"
+      },
+      {
+        "contract": "ERC7984",
+        "label": "operators",
+        "type": "t_mapping(t_address,t_mapping(t_address,t_uint48))",
+        "src": "contracts/token/ERC7984/ERC7984.sol:33",
+        "offset": 0,
+        "slot": "1"
+      },
+      {
+        "contract": "ERC7984",
+        "label": "totalSupply",
+        "type": "t_userDefinedValueType(gtUint256)4746",
+        "src": "contracts/token/ERC7984/ERC7984.sol:34",
+        "offset": 0,
+        "slot": "2"
+      },
+      {
+        "contract": "ERC7984",
+        "label": "zero",
+        "type": "t_userDefinedValueType(gtUint256)4746",
+        "src": "contracts/token/ERC7984/ERC7984.sol:36",
+        "offset": 0,
+        "slot": "3"
+      },
+      {
+        "contract": "ERC7984",
+        "label": "name",
+        "type": "t_string_storage",
+        "src": "contracts/token/ERC7984/ERC7984.sol:37",
+        "offset": 0,
+        "slot": "4"
+      },
+      {
+        "contract": "ERC7984",
+        "label": "symbol",
+        "type": "t_string_storage",
+        "src": "contracts/token/ERC7984/ERC7984.sol:38",
+        "offset": 0,
+        "slot": "5"
+      },
+      {
+        "contract": "ERC7984",
+        "label": "contractURI",
+        "type": "t_string_storage",
+        "src": "contracts/token/ERC7984/ERC7984.sol:39",
+        "offset": 0,
+        "slot": "6"
+      }
+    ],
+    "erc7201:openzeppelin.storage.Initializable": [
+      {
+        "contract": "Initializable",
+        "label": "_initialized",
+        "type": "t_uint64",
+        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:69",
+        "offset": 0,
+        "slot": "0"
+      },
+      {
+        "contract": "Initializable",
+        "label": "_initializing",
+        "type": "t_bool",
+        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:73",
+        "offset": 8,
+        "slot": "0"
+      }
+    ]
+  }
+}

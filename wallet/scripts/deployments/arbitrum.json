@@ -1,29 +1,82 @@
 {
   "network": "arbitrum",
   "chainId": 42161,
-  "deployedAt": "2026-07-01T17:07:31.376Z",
-  "testToken": {
-    "address": "0xEbf5a23A5517602E1c5023f166b22Bb68887721F",
-    "name": "Test USDC",
-    "symbol": "TUSDC",
-    "decimals": 18,
-    "blockNumber": 479336641
+  "confidentialFactory": {
+    "tokenImplementation": "0xb005afb0Ad4a871c1ed09538f2785362AeE8a23E",
+    "poolImplementation": "0xDC143D4EF300E8d0063242421894C34572950d77",
+    "minNoteConfirmations": 20,
+    "factory": "0x535FeF7BB95a1B8fA1a88c8813799E5c63d8605b",
+    "blockNumber": 532105752,
+    "deployedAt": "2026-12-10T16:57:08.101Z"
   },
-  "privateERC20WithRestrictionList": {
-    "implementation": "0xE1a19361572d38570532c72e3F1B1d5eD97aAc05",
-    "implementationBlockNumber": 479336646,
-    "factory": "0xA03872258fC9967ADb93FBc48f7a874FF7920FfB",
-    "factoryBlockNumber": 479336657
-  },
-  "restrictionListRegistryFactory": {
-    "address": "0x7BC93b713bb9D756bcfbE3aa8A286341cAFFe3A2",
-    "blockNumber": 479336668
-  },
-  "privateToken": {
-    "address": "0xE8244c51a871C760B3389D1137AD057a648C50e3",
-    "name": "Private TUSDC",
-    "symbol": "pTUSDC",
-    "underlying": "0xEbf5a23A5517602E1c5023f166b22Bb68887721F",
-    "blockNumber": 479336679
+  "confidentialTokens": {
+    "cUSDC": {
+      "token": "0xFE8A4F5298b78270E82c604C480710B489C2B981",
+      "tokenForwarder": "0x01e4849072f77419550C3b8e9FCFA7F4b1e62BDE",
+      "pool": "0x02FF9b335c2eBD01C1Dc36221A1ef7D9A8F24A69",
+      "poolForwarder": "0x9D769f29b8511e82281c8F271e6b49c2F7f2FBae",
+      "underlying": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+      "name": "Confidential USD Coin",
+      "symbol": "cUSDC",
+      "owner": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "pauser": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "noteConfirmations": 20,
+      "underlyingDenyListSelector": "0xfe575a87",
+      "contractURI": "",
+      "factory": "0x535FeF7BB95a1B8fA1a88c8813799E5c63d8605b",
+      "blockNumber": 532105781,
+      "transactionHash": "0x74777b55ad6c2df2e9a1eb9b2ecf5d9cf76ce1ba94cdaca456acc7c51e504e2e"
+    },
+    "cUSDT": {
+      "token": "0xc7a145e2Df011777f1764095d048E8d6b2829CBe",
+      "tokenForwarder": "0xA5B0a1a8b87cA0f4020Fe8D8998754E2Ae97B66e",
+      "pool": "0x9241fD86B8aEe0b6043abDe912f05F712Bca5CAF",
+      "poolForwarder": "0xbDDCaC6031d2fd3cd41FDE99a1eaca1ad77f8F57",
+      "underlying": "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9",
+      "name": "Confidential Tether USD",
+      "symbol": "cUSDT",
+      "owner": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "pauser": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "noteConfirmations": 20,
+      "underlyingDenyListSelector": "0xfbac3951",
+      "contractURI": "",
+      "factory": "0x535FeF7BB95a1B8fA1a88c8813799E5c63d8605b",
+      "blockNumber": 532105792,
+      "transactionHash": "0xbc05249b67aa4bfd455fa2fd29ea9dbc03ebe9fb19eac2f14e65141846bedf31"
+    },
+    "cWETH": {
+      "token": "0x526dB71b07725dBeFBD9B03679eE87d3CDE19dA3",
+      "tokenForwarder": "0x8C094CE3bA13277ebe987e44CDB98C991371e630",
+      "pool": "0xA938d3731457e00b3926c7400Ab89e9C6B7Ab552",
+      "poolForwarder": "0x0b79Dd9637C2136e2D07fCE66532c067AC1d714b",
+      "underlying": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+      "name": "Confidential Wrapped Ether",
+      "symbol": "cWETH",
+      "owner": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "pauser": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "noteConfirmations": 20,
+      "underlyingDenyListSelector": "0x00000000",
+      "contractURI": "",
+      "factory": "0x535FeF7BB95a1B8fA1a88c8813799E5c63d8605b",
+      "blockNumber": 532105802,
+      "transactionHash": "0x32117d7cb6a5d14843e78f209da9668f877dc6c813819e80c5ce381014016f59"
+    },
+    "cWBTC": {
+      "token": "0x4f74f4715Df9aB686fF28e46F74EFe843E3E97D7",
+      "tokenForwarder": "0x3CDe405af82DBD6C68AdB15415869544c154b10c",
+      "pool": "0x562b663459bfE94F56EDf727A54bE65AeDc198BB",
+      "poolForwarder": "0x23040E04ED6E9D2116367Be530E113aE7926a33D",
+      "underlying": "0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f",
+      "name": "Confidential Wrapped BTC",
+      "symbol": "cWBTC",
+      "owner": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "pauser": "0x0A1d00262B98027581C08641E1233D9B0Bc5D10C",
+      "noteConfirmations": 20,
+      "underlyingDenyListSelector": "0x00000000",
+      "contractURI": "",
+      "factory": "0x535FeF7BB95a1B8fA1a88c8813799E5c63d8605b",
+      "blockNumber": 532105813,
+      "transactionHash": "0xf290ed8392c79ea32dd260fe8dd83d66df5b524e0bc49298325f03fd47dffaf8"
+    }
   }
 }

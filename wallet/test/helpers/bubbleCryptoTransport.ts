@@ -1,11 +1,12 @@
 /**
  * Transport (HTTP proxy, provider) + crypto for Bubble tests.
- * Deploy, delays, receipt helpers, and chai-style helpers: sibling `testHelpers.ts` in this folder.
+ * Delays, receipt parsing, the GCACL contract and unsigned ITs: sibling `testHelpers.ts` in this folder.
  */
-import fs from "fs";
+import { bubbleAddress } from "./bubbleAddresses";
 import hre from "hardhat";
 import fetch from "node-fetch";
-import { Wallet, getBytes, HDNodeWallet, solidityPacked, isAddress } from "ethers";
+import { Wallet, getBytes, HDNodeWallet, solidityPacked, isAddress, hexlify, recoverAddress, TypedDataEncoder, getAddress } from "ethers";
+import type { Signer } from "ethers";
 
 import {
   generateRSAKeyPair,
@@ -58,6 +59,25 @@ function handleHexForLog(fullHandleHex: string): string {
     return fullHandleHex;
   }
   return `${fullHandleHex.slice(0, HANDLE_HEX_LOG_PREFIX_CHARS)}…`;
+}
+
+/** The HTTP proxy of the Bubble testnet deployments (Sepolia, Arbitrum Sepolia). Suites pick it, or the mainnet one,
+ * with `defaultProxyUrl(chainId)`; PROXY_URL overrides both. */
+export const DEFAULT_PROXY_URL = "https://proxy.testnet.bubble.sodalabs.xyz";
+
+/** The HTTP proxy of the Bubble mainnet deployments (Ethereum, Polygon, Arbitrum One, Celo, Avalanche, Robinhood Chain). */
+export const MAINNET_PROXY_URL = "https://proxy.bubble.sodalabs.xyz";
+
+/** Bubble mainnets: Ethereum, Polygon, Arbitrum One, Celo, Avalanche C-Chain, Robinhood Chain. */
+export const MAINNET_CHAIN_IDS: ReadonlySet<number> = new Set([1, 137, 42161, 42220, 43114, 4663]);
+
+/** Bubble chains served by the testnet proxy: Sepolia and Arbitrum Sepolia. A test checks that no chain is in
+ * both sets. */
+export const TESTNET_PROXY_CHAIN_IDS: ReadonlySet<number> = new Set([11155111, 421614]);
+
+/** The proxy for `chainId`: the mainnet proxy on a Bubble mainnet, the testnet proxy everywhere else. */
+export function defaultProxyUrl(chainId: number): string {
+  return MAINNET_CHAIN_IDS.has(chainId) ? MAINNET_PROXY_URL : DEFAULT_PROXY_URL;
 }
 
 function normalizeProxyUrl(proxyUrl: string): string {
@@ -145,11 +165,33 @@ async function getChainIdForEncryptToUser(logPrefix: string, contextLabel: strin
   }
 }
 
-/** Retry with exponential backoff (`maxRetries` = number of retries after the first attempt). */
+/**
+ * Retries for an encrypt-to-user request: 1 + 2 + … + 32 s, about a minute. The proxy answers 404 "unknown handle"
+ * until Bubble has processed the block that made the handle, which on Ethereum Sepolia (12 s blocks) can take
+ * longer than the default retries' 7 s.
+ */
+const DECRYPT_RETRIES = 6;
+
+/**
+ * Only the transient answers get the long retries: 404 "unknown handle", 429, 5xx and network errors. Any other
+ * HTTP 4xx (a 403 refusal, a 400) keeps the default 3 retries it had before, so a test that expects a refusal does
+ * not wait a minute for it.
+ */
+function decryptRetryable(error: Error, attempt: number): boolean {
+  const status = /^HTTP (\d{3})\b/.exec(error.message)?.[1];
+  if (status && status.startsWith("4") && status !== "404" && status !== "429") return attempt < 3;
+  return true;
+}
+
+/**
+ * Retry with exponential backoff (`maxRetries` = number of retries after the first attempt). `shouldRetry` can stop
+ * early: it gets the error and the number of attempts already retried.
+ */
 export async function retryWithBackoff<T>(
   operation: () => Promise<T>,
   maxRetries: number = 3,
-  baseDelay: number = 1000
+  baseDelay: number = 1000,
+  shouldRetry: (error: Error, attempt: number) => boolean = () => true
 ): Promise<T> {
   let lastError: Error;
   
@@ -159,7 +201,7 @@ export async function retryWithBackoff<T>(
     } catch (error) {
       lastError = error as Error;
       
-      if (attempt === maxRetries) {
+      if (attempt === maxRetries || !shouldRetry(lastError, attempt)) {
         throw lastError;
       }
       
@@ -173,7 +215,7 @@ export async function retryWithBackoff<T>(
   throw lastError!;
 }
 
-export async function getUserKeyViaProxy(signer: Wallet | HDNodeWallet, proxyUrl: string) {
+export async function getUserKeyViaProxy(signer: Signer, proxyUrl: string) {
   const normalizedProxyUrl = normalizeProxyUrl(proxyUrl);
   // Get signer's address
   const userAddress = await signer.getAddress();
@@ -244,9 +286,7 @@ export async function getUserKeyViaProxy(signer: Wallet | HDNodeWallet, proxyUrl
   const encryptedKeyShare1 = rsaCiphertexts.slice(RSA_CIPHERTEXT_BYTES).toString("hex");
   
   // 6. Reconstruct user key
-  // Do not trust the proxy with the key shares. The evaluators sign rsa_ciphertexts; if those
-  // signatures do not recover to the on-chain signer set, the shares could have been chosen by
-  // whoever answered — and an attacker-known AES key would then encrypt every value we send.
+  // Check the evaluators' signatures over rsa_ciphertexts against the on-chain signer set before using the shares.
   await assertOnboardSigned(rsaCiphertexts, result.mpc_signatures);
 
   const decryptedAESKey = reconstructUserKey(privateKey, encryptedKeyShare0, encryptedKeyShare1);
@@ -294,19 +334,7 @@ export async function evaluatorSigners(): Promise<string[]> {
   const { chainId } = await hre.ethers.provider.getNetwork();
   const cached = cachedSigners.get(Number(chainId));
   if (cached) return cached;
-  const src = fs.readFileSync(
-    require.resolve("@sodalabs/bubble-core-contracts/contracts/bubble/BubbleAddresses.sol"),
-    "utf8"
-  );
-  const constants = new Map<string, number>();
-  for (const m of src.matchAll(/constant\s+(CHAIN_\w+)\s*=\s*(\d+)/g)) constants.set(m[1], Number(m[2]));
-  const marker = src.indexOf("function gcDecryptionVerifier");
-  if (marker === -1) throw new Error("BubbleAddresses.sol: gcDecryptionVerifier() not found");
-  let verifier: string | undefined;
-  for (const m of src.slice(marker).matchAll(/chainId == (CHAIN_\w+)\) return (0x[0-9a-fA-F]{40})/g)) {
-    if (constants.get(m[1]) === Number(chainId)) verifier = m[2];
-  }
-  if (!verifier) throw new Error(`no Bubble decryption verifier for chain ${chainId}`);
+  const verifier = bubbleAddress("gcDecryptionVerifier", Number(chainId));
   const contract = new hre.ethers.Contract(
     verifier,
     ["function getSigners() view returns (address[])"],
@@ -319,34 +347,86 @@ export async function evaluatorSigners(): Promise<string[]> {
 }
 
 /**
- * Check the evaluator signatures over `handle || output` before trusting a proxy response.
- * Without this a misconfigured or hostile proxy could return any value it liked.
+ * EIP-712 domain of Bubble's user requests and of the evaluators' encrypt-to-user replies, with the chain added per
+ * request: no verifying contract.
+ */
+export const BUBBLE_REQUEST_DOMAIN = { name: "SodaLabs MPC", version: "1" } as const;
+const ENCRYPT_TO_USER_RESULT_TYPES = {
+  EncryptToUserResult: [
+    { name: "handles", type: "bytes32[]" },
+    { name: "user", type: "address" },
+    { name: "ciphertexts", type: "bytes[]" },
+  ],
+};
+
+/**
+ * The digest the evaluators sign over an encrypt-to-user reply:
+ * `EncryptToUserResult(bytes32[] handles,address user,bytes[] ciphertexts)` under
+ * `EIP712Domain(string name,string version,uint256 chainId)`. `user` is the account that signed the request.
+ */
+export function encryptToUserResultDigest(
+  handles: Uint8Array[],
+  user: string,
+  ciphertexts: Uint8Array[],
+  chainId: number | bigint
+): string {
+  // A reply covers at least one handle, with one output per 32-byte handle.
+  if (handles.length === 0) throw new Error("encrypt-to-user reply covers no handles");
+  if (handles.length !== ciphertexts.length) {
+    throw new Error(`encrypt-to-user reply has ${ciphertexts.length} outputs for ${handles.length} handles`);
+  }
+  handles.forEach((h, i) => {
+    if (h.length !== 32) throw new Error(`handle ${i} is ${h.length} bytes, expected 32`);
+  });
+  return TypedDataEncoder.hash({ ...BUBBLE_REQUEST_DOMAIN, chainId }, ENCRYPT_TO_USER_RESULT_TYPES, {
+    handles: handles.map((h) => hexlify(h)),
+    user: getAddress(user),
+    ciphertexts: ciphertexts.map((c) => hexlify(c)),
+  });
+}
+
+/**
+ * Check the evaluator signatures over an encrypt-to-user reply before trusting it: every signature must recover,
+ * from the typed-data digest of these handles, this user, these ciphertexts and this chain, to a distinct member
+ * of the signer set. Needs one signature from every address `getSigners()` returns.
  */
 export async function assertOutputSigned(
-  handleBytes: Uint8Array,
-  output: Buffer,
+  handles: Uint8Array[],
+  outputs: Uint8Array[],
+  user: string,
+  chainId: number | bigint,
   mpcSignatures: unknown,
   signerSet?: string[]
 ): Promise<void> {
   if (!Array.isArray(mpcSignatures) || mpcSignatures.length === 0) {
     throw new Error("encrypt-to-user response carried no mpc_signatures — refusing to trust it");
   }
-  const signers = signerSet ?? (await evaluatorSigners());
-  const signatures = mpcSignatures.map((s: string) => Buffer.from(s, "base64"));
-  if (signatures.length !== signers.length) {
-    throw new Error(`got ${signatures.length} signatures for ${signers.length} signers`);
+  const signers = (signerSet ?? (await evaluatorSigners())).map((a) => getAddress(a));
+  if (mpcSignatures.length !== signers.length) {
+    throw new Error(`got ${mpcSignatures.length} signatures for ${signers.length} signers`);
   }
-  const message = Buffer.concat([Buffer.from(handleBytes), output]);
-  if (!verifySignatures(message, signatures, signers)) {
-    throw new Error("MPC signatures did not verify — refusing to trust this value");
+  const digest = encryptToUserResultDigest(handles, user, outputs, chainId);
+  const recovered = new Set<string>();
+  for (const encoded of mpcSignatures) {
+    const sig = Buffer.from(String(encoded), "base64");
+    if (sig.length !== 65) throw new Error(`MPC signature is ${sig.length} bytes, expected 65`);
+    const v = sig[64] < 27 ? sig[64] + 27 : sig[64];
+    let address: string;
+    try {
+      address = recoverAddress(digest, { r: hexlify(sig.subarray(0, 32)), s: hexlify(sig.subarray(32, 64)), v });
+    } catch {
+      throw new Error("MPC signatures did not verify — refusing to trust this value");
+    }
+    if (!signers.includes(address) || recovered.has(address)) {
+      throw new Error("MPC signatures did not verify — refusing to trust this value");
+    }
+    recovered.add(address);
   }
 }
 
 
 /**
- * Check the evaluator signatures over the onboarding key shares. The MPC evaluators sign
- * `rsa_ciphertexts`; accepting shares without this means a misconfigured or hostile proxy can
- * hand back shares it chose, giving the caller an AES key the attacker already knows.
+ * Check the evaluator signatures over the onboarding key shares.
  */
 export async function assertOnboardSigned(
   rsaCiphertexts: Buffer,
@@ -371,18 +451,23 @@ export async function decryptValueViaProxy(
   signer: Wallet | HDNodeWallet,
   userAesKey: Buffer,
   proxyUrl: string,
-  debugLogging: boolean = false
+  debugLogging: boolean = false,
+  owner?: string
 ): Promise<bigint> {
   const normalizedProxyUrl = normalizeProxyUrl(proxyUrl);
   const userAddress = await signer.getAddress();
   const handleHex = handleToHex(handle);
   const handleLabel = handleHexForLog(handleHex);
-  logDebug(debugLogging, `[decryptValueViaProxy] Starting decryption for handle ${handleLabel} (address: ${userAddress})`);
+  logDebug(debugLogging, `[decryptValueViaProxy] Starting decryption for handle ${handleLabel} (address: ${userAddress}${owner ? `, on behalf of ${owner}` : ""})`);
 
   const handleBytes = handleToBytes(handle);
 
-  // Sign the handle bytes
-  const signature = await signer.signMessage(handleBytes);
+  // Sign the handle bytes, followed by the owner's 20 bytes when decrypting on its behalf
+  // (the user interactor verifies keccak/EIP-191 over handles ‖ owner).
+  const signedMessage = owner
+    ? hre.ethers.concat([handleBytes, hre.ethers.getAddress(owner)])
+    : handleBytes;
+  const signature = await signer.signMessage(hre.ethers.getBytes(signedMessage));
 
   const chainId = await getChainIdForEncryptToUser("[decryptValueViaProxy]", `handle ${handleLabel}`);
 
@@ -399,6 +484,9 @@ export async function decryptValueViaProxy(
         handle: handleBase64,
         chain_id: chainId,
         user_signature: userSignature,
+        // The signer; Bubble checks the signature recovers to it.
+        sender: userAddress,
+        ...(owner ? { owner: hre.ethers.getAddress(owner) } : {}),
       }),
     });
 
@@ -415,26 +503,41 @@ export async function decryptValueViaProxy(
       logDebugError(debugLogging, `[decryptValueViaProxy] encrypt-to-user invalid JSON response: ${bodyText} for handle ${handleLabel}`);
       throw error;
     }
-  });
+  }, DECRYPT_RETRIES, 1000, decryptRetryable);
   if (typeof data?.output !== "string") {
     throw new Error(`Expected output string in response, got: ${JSON.stringify(data)}`);
   }
   const encryptedOutput = Buffer.from(data.output, "base64");
-  await assertOutputSigned(handleBytes, encryptedOutput, (data as any).mpc_signatures);
+  await assertOutputSigned([handleBytes], [encryptedOutput], userAddress, chainId, (data as any).mpc_signatures);
   logDebug(debugLogging, `[decryptValueViaProxy] Successfully decrypted handle ${handleLabel}`);
 
   return decryptEncryptedOutput(encryptedOutput, userAesKey);
 }
 
 /**
+ * Decrypt `handle` as `viewer` on behalf of `owner` (a contract or account that holds rights on it and has granted
+ * `viewer` GCACL view access, e.g. an ERC-7984 token and one of its observers). The result is encrypted to the
+ * viewer's key, so `viewerAesKey` decrypts it.
+ */
+export async function decryptValueOnBehalfViaProxy(
+  handle: bigint,
+  viewer: Wallet | HDNodeWallet,
+  viewerAesKey: Buffer,
+  owner: string,
+  proxyUrl: string
+): Promise<bigint> {
+  return decryptValueViaProxy(handle, viewer, viewerAesKey, proxyUrl, false, owner);
+}
+
+/**
  * Get decryption callback tx_data via the HTTP proxy (POST /get-decryption).
  * Used to test the GetDecryption endpoint and to submit the callback transaction
- * (e.g. callbackUnshield) when the MPC backend has produced the decryption.
+ * when the MPC backend has produced the decryption.
  *
- * @param proxyUrl Base URL of the HTTP proxy (e.g. https://proxy.bubble.sodalabs.net)
+ * @param proxyUrl Base URL of the HTTP proxy (e.g. DEFAULT_PROXY_URL)
  * @param chainId Chain ID of the network
  * @param contractAddress Contract address (hex string with or without 0x)
- * @param userDecryptId Decrypt request ID (e.g. from getLastDecryptRequestId() after unshield)
+ * @param userDecryptId Decrypt request ID (from the contract's decryption-request event)
  * @returns Tx data as hex string (with 0x prefix) to send as transaction data to the contract
  */
 export async function getDecryptionTxDataViaProxy(
@@ -522,6 +625,7 @@ export async function decryptMultipleValuesViaProxy(
         handles: handlesBase64,
         chain_id: chainId,
         user_signature: userSignature,
+        sender: userAddress,
       }),
     });
 
@@ -538,7 +642,7 @@ export async function decryptMultipleValuesViaProxy(
       logDebugError(debugLogging, `[decryptMultipleValuesViaProxy] encrypt-to-user (batch) invalid JSON response: ${bodyText}`);
       throw error;
     }
-  });
+  }, DECRYPT_RETRIES, 1000, decryptRetryable);
   logDebug(debugLogging, `[decryptMultipleValuesViaProxy] Successfully received batch response for ${handles.length} handle(s)`);
 
   // Process all outputs
@@ -550,10 +654,12 @@ export async function decryptMultipleValuesViaProxy(
     throw new Error(`Expected ${handles.length} outputs, got ${data.outputs.length}`);
   }
 
-  // Verify the evaluator signatures over (all handles || all outputs) before decrypting any of them.
+  // Verify the evaluator signatures over the whole reply before decrypting any of it.
   await assertOutputSigned(
-    concatenatedHandles,
-    Buffer.concat(data.outputs.map((o: string) => Buffer.from(o, "base64"))),
+    handlesBytes,
+    data.outputs.map((o: string) => Buffer.from(o, "base64")),
+    userAddress,
+    chainId,
     (data as any).mpc_signatures
   );
 
@@ -568,9 +674,6 @@ export async function decryptMultipleValuesViaProxy(
   return decryptedValues;
 }
 
-
-// Alias for backward compatibility
-export const decryptBalanceViaProxy = decryptValueViaProxy;
 
 // --- Bubble-specific message preparation for ValidateCiphertext / ValidateCiphertext256 ---
 
