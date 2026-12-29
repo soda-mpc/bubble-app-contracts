@@ -40,7 +40,7 @@ Contract development, compilation, tests and deployments live in [`wallet/`](wal
 | [`wallet/contracts/utils/`](wallet/contracts/utils/) | Gasless forwarder (ERC-2771) and MPC decryption request handling |
 | [`wallet/scripts/deployments/`](wallet/scripts/deployments/) | Recorded deployments per network |
 
-## Live on 6 mainnets
+## Live on 7 mainnets
 
 | Network | Chain ID | Factory | Confidential tokens |
 | --- | --- | --- | --- |
@@ -50,6 +50,7 @@ Contract development, compilation, tests and deployments live in [`wallet/`](wal
 | Avalanche C-Chain | 43114 | [`0x282340315eEbd60EeB49afa09b46b4CD81989E44`](https://snowtrace.io/address/0x282340315eEbd60EeB49afa09b46b4CD81989E44) | USDC, USDT, WETH, WBTC |
 | Celo | 42220 | [`0x0eFaE04db86854eEd788A68c3e2c699a5d5F4fC7`](https://celoscan.io/address/0x0eFaE04db86854eEd788A68c3e2c699a5d5F4fC7) | USDC, USDT, WETH, WBTC, G$ |
 | Robinhood Chain | 4663 | [`0x282340315eEbd60EeB49afa09b46b4CD81989E44`](https://robin.etherscan.io/address/0x282340315eEbd60EeB49afa09b46b4CD81989E44) | USDG, WETH, cbBTC |
+| XDC Network | 50 | [0x282340315eEbd60EeB49afa09b46b4CD81989E44](https://xdcscan.com/address/0x282340315eEbd60EeB49afa09b46b4CD81989E44) | USDC, USDT, WETH, WXDC |
 
 Testnets: Ethereum Sepolia (11155111) and Arbitrum Sepolia (421614).
 
@@ -57,7 +58,7 @@ Token and note pool addresses for every network are listed in the [developer gui
 
 ## Security review
 
-The ERC-7984 token contracts went through a security review with **no blocking issues**. The review was cross-checked across four AI model reviews: Astra 6.2, Claude Fable 5.2, Claude Mythos 5.2 and Grok. Every Critical, High and Low issue found in the reviewed scope is fixed, and the fixes are live on all six mainnets.
+The ERC-7984 token contracts went through a security review with **no blocking issues**. The review was cross-checked across four AI model reviews: Astra 6.2, Claude Fable 5.2, Claude Mythos 5.2 and Grok. Every Critical, High and Low issue found in the reviewed scope is fixed, and the fixes are live on the six mainnets covered by the review.
 
 [Read the security review (PDF)](https://www.sodalabs.xyz/api/content-asset/assets/reports/Soda-Labs-ERC-7984-Audit-Report-Public.pdf)
 
