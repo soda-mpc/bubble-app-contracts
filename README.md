@@ -58,7 +58,7 @@ Token and note pool addresses for every network are listed in the [developer gui
 
 ## Security review
 
-The ERC-7984 token contracts went through a security review with **no blocking issues**. The review was cross-checked across four AI model reviews: Astra 6.2, Claude Fable 5.2, Claude Mythos 5.2 and Grok. Every Critical, High and Low issue found in the reviewed scope is fixed, and the fixes are live on the six mainnets covered by the review.
+The ERC-7984 token contracts went through a security review with **no blocking issues**. The review was cross-checked across four AI model reviews: Astra 6.2, Claude Fable 5.2, Claude Mythos 5.2 and Grok. Every Critical, High and Low issue found in the reviewed scope is fixed, and the fixes are live on the six mainnets live at the time (Ethereum, Arbitrum One, Polygon, Celo, Avalanche and Robinhood Chain).
 
 [Read the security review (PDF)](https://www.sodalabs.xyz/api/content-asset/assets/reports/Soda-Labs-ERC-7984-Audit-Report-Public.pdf)
 
