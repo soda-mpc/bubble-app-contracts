@@ -38,7 +38,7 @@ They need two things:
 - `MNEMONIC` — a funded account on the target chain, in `.env`
 - a chain with a Bubble deployment: Ethereum (`1`), Polygon (`137`), Arbitrum (`42161`),
   Sepolia (`11155111`), Arbitrum Sepolia (`421614`), Celo (`42220`), Avalanche (`43114`),
-  Robinhood Chain (`4663`)
+  Robinhood Chain (`4663`), XDC Network (`50`)
 
 ```bash
 MNEMONIC="..." npm run test:erc7984:arbitrum-sepolia
@@ -55,7 +55,8 @@ Public networks default to Alchemy and need `ALCHEMY_API_KEY`. To use a differen
 `<NETWORK>_RPC_URL`, where `<NETWORK>` is the Hardhat network name uppercased with hyphens as
 underscores — `SEPOLIA_RPC_URL`, `SEPOLIA_ARBITRUM_RPC_URL`, `ARBITRUM_RPC_URL`,
 `POLYGON_RPC_URL`, `ETHEREUM_RPC_URL`, `CELO_RPC_URL`, `AVALANCHE_RPC_URL`,
-`ROBINHOOD_RPC_URL`. That takes precedence, so no Alchemy account is needed.
+`ROBINHOOD_RPC_URL`, `XDC_RPC_URL`. That takes precedence, so no Alchemy account is needed. For XDC Network, its
+public endpoint `https://rpc.xinfin.network` works.
 
 ## Dependency pinning
 
@@ -70,7 +71,7 @@ Packages that affect **compiled bytecode**, **storage layout**, **compiler outpu
 | `solc` | 0.8.26 | Must match `hardhat.config.ts` `solidity.version` and contract `pragma solidity ^0.8.26` |
 | `hardhat` | 2.27.1 | Compile/deploy/test runner |
 | `soda-bubble-sdk` | 0.0.11 | MPC/crypto integration used in tests (needs `ethereumjs-util` at runtime, which it does not declare) |
-| `@sodalabs/bubble-core-contracts` | git commit `e6704250` (release 0.1.1) | Shared on-chain primitives, including the transient insert grant and the note API (`verifyNote`, `oprfMint`, `releaseBlock`, `permit` with confirmations), with the addresses of every supported Bubble chain |
+| `@sodalabs/bubble-core-contracts` | 0.2.0 | Shared on-chain primitives, including inputs validated off-chain (`verifyInputForAccount`), the transient insert grant and the note API (`verifyNote`, `oprfMint`, `releaseBlock`, `permit` with confirmations), with the addresses of every supported Bubble chain |
 
 The Bubble addresses are compiled into the bytecode, so upgrade a proxy only to an implementation built with the same addresses.
 
@@ -85,6 +86,8 @@ When bumping any pinned package, re-run `npm install`, `npm run compile`, and th
 | `npm run compile` | Compile contracts |
 | `npm test` | Run Hardhat tests |
 | `npm run test:layout` | Storage-layout and upgrade-safety check of the deployable ERC-7984 contracts |
+| `npm run test:upgrade` | Upgrades the deployed Sepolia cTUSDC to this source on a local fork, then spends on it from a 2-of-2 Safe and a gasless holder. Sends nothing to the live chain |
+| `npm run test:offchain-input:arbitrum-sepolia` | A real 2-of-2 Safe and gasless holders spending amounts validated off-chain, on Arbitrum Sepolia |
 | `npm run test:erc7984:arbitrum-sepolia` | ERC-7984 core, observers, MPC decryption requests, ERC-20 wrapper, wrapper denylist, wrapper recovery, disclosure, wrapper pause, note pool, gasless note pool, gasless token, gasless extensions, wrap-with-permit and deployable token factory suites on Arbitrum Sepolia |
 | `MIN_NOTE_CONFIRMATIONS=<n> npm run deploy:confidential-factory:arbitrum-sepolia` | Deploy the `ConfidentialERC20Wrapper` and `ConfidentialNotePool` implementations and `ConfidentialERC20WrapperFactory` |
 | `npm run create:confidential-token:arbitrum-sepolia` | Create a token, its note pool and their forwarders through the factory (settings in the script's header) |
@@ -102,6 +105,8 @@ When bumping any pinned package, re-run `npm install`, `npm run compile`, and th
 | `NOTE_CONFIRMATIONS=4 npm run create:confidential-token:ethereum` | Create a token on Ethereum mainnet (settings in the script's header) |
 | `MIN_NOTE_CONFIRMATIONS=50 npm run deploy:confidential-factory:robinhood` | The same deployment on Robinhood Chain (an Arbitrum Orbit chain; confirmations count L2 blocks, about 0.1 s each) |
 | `NOTE_CONFIRMATIONS=50 npm run create:confidential-token:robinhood` | Create a token on Robinhood Chain (settings in the script's header) |
+| `MIN_NOTE_CONFIRMATIONS=3 npm run deploy:confidential-factory:xdc` | The same deployment on XDC Network (about 3 s blocks; finality usually 2 blocks behind, 3 at times) |
+| `NOTE_CONFIRMATIONS=5 npm run create:confidential-token:xdc` | Create a token on XDC Network (settings in the script's header) |
 
 A note is released to its owner `NOTE_CONFIRMATIONS` blocks after its mint. The pool owner can change the count
 for new notes with `setNoteConfirmations`; `MIN_NOTE_CONFIRMATIONS` is fixed in the pool implementation.

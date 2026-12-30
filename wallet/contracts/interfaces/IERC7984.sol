@@ -12,7 +12,8 @@ import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 ///      - without `data`: `amount` is an existing handle the caller holds GCACL rights on. The token needs rights
 ///        on it too: a contract passing a handle it computed first runs `MpcCore.permitTransient(handle, token)`;
 ///      - with `data`: `amount` and `data` carry a fresh encrypted input. The encoding is implementation
-///        specific; see the implementing contract.
+///        specific; see the implementing contract. A contract must not pass on an input it took from its own
+///        caller: it verifies the input itself, then passes the handle.
 interface IERC7984 is IERC165 {
     /// @dev Emitted when `holder` lets `operator` move any amount of its tokens until timestamp `until`.
     event OperatorSet(address indexed holder, address indexed operator, uint48 until);

@@ -8,7 +8,7 @@
  */
 import { expect } from "chai";
 import hre from "hardhat";
-import { AbiCoder, Contract, HDNodeWallet, Wallet, ZeroAddress, ZeroHash } from "ethers";
+import { AbiCoder, HDNodeWallet, Wallet, ZeroAddress, ZeroHash } from "ethers";
 import dotenv from "dotenv";
 
 import { decryptMultipleValuesViaProxy, decryptValueViaProxy, getUserKeyViaProxy, defaultProxyUrl } from "./helpers/bubbleCryptoTransport";
@@ -20,6 +20,7 @@ import {
   delay,
   ERC1967_PROXY_FQN,
   findEventsInReceipt,
+  GC_VERIFIER_ERRORS,
   getGcAclContract,
 } from "./helpers/testHelpers";
 
@@ -33,15 +34,6 @@ const NOTE_CONFIRMATIONS = 5;
 const MIN_NOTE_CONFIRMATIONS = 2;
 const TRANSFER_AND_CALL = "confidentialTransferAndCall(address,bytes32,bytes,bytes)";
 const TRANSFER_INPUT = "confidentialTransfer(address,bytes32,bytes)";
-/**
- * The verifier's errors, which the pool passes up; only their ABI is used. A signature over another digest recovers
- * to an address that is no MPC signer (InvalidSigner); signers that fall short of the threshold give
- * InvalidNoteSignatures.
- */
-const GC_VERIFIER_ERRORS = new Contract(ZeroAddress, [
-  "error InvalidSigner(address invalidSigner)",
-  "error InvalidNoteSignatures(uint128 y)",
-]);
 
 /** A note's plaintext, as its owner keeps it off-chain. `amount` is `q`, the note's amount. */
 type NoteSecret = { x: bigint; y: bigint; q: bigint; amount: bigint };

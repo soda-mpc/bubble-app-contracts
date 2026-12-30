@@ -3,6 +3,12 @@ import "@nomicfoundation/hardhat-toolbox";
 import "@openzeppelin/hardhat-upgrades";
 import dotenv from "dotenv";
 
+/**
+ * FORK_NETWORK=<name of a network below> runs the local Hardhat network on a fork of it (`npm run test:upgrade`).
+ * Read before `.env` is loaded, so that a value left there cannot make every `npm test` fork.
+ */
+const FORK_NETWORK = process.env.FORK_NETWORK || "";
+
 // Load environment variables
 dotenv.config();
 
@@ -103,6 +109,16 @@ const config: HardhatUserConfig = {
             gasPrice: "auto",
             gasMultiplier: 1.2
         },
+        "xdc": {
+            chainId: 50,
+            url: rpcUrl("xdc", `https://xdc-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`),
+            accounts: {
+                mnemonic: process.env.MNEMONIC || ""
+            },
+            gas: "auto",
+            gasPrice: "auto",
+            gasMultiplier: 1.2
+        },
         "sepolia": {
             chainId: 11155111,
             url: rpcUrl("sepolia", `https://eth-sepolia.g.alchemy.com/v2/${ALCHEMY_API_KEY}`),
@@ -132,6 +148,14 @@ const config: HardhatUserConfig = {
                 }
             },
             {
+                network: "xdc",
+                chainId: 50,
+                urls: {
+                    apiURL: "https://api.etherscan.io/v2/api",
+                    browserURL: "https://xdcscan.com"
+                }
+            },
+            {
                 network: "celo",
                 chainId: 42220,
                 urls: {
@@ -144,5 +168,18 @@ const config: HardhatUserConfig = {
         enabled: false,
     }
 };
+
+if (FORK_NETWORK) {
+    const live = config.networks?.[FORK_NETWORK] as {chainId: number; url: string} | undefined;
+    if (!live?.url) throw new Error(`FORK_NETWORK: unknown network ${FORK_NETWORK}`);
+    config.networks!.hardhat = {
+        ...config.networks!.hardhat,
+        // The contracts pick their Bubble addresses by chain id, so the fork keeps the live one.
+        chainId: live.chainId,
+        hardfork: "cancun",
+        chains: {[live.chainId]: {hardforkHistory: {cancun: 0}}},
+        forking: {url: live.url}
+    };
+}
 
 export default config;

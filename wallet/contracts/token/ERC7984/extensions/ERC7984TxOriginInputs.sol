@@ -4,10 +4,11 @@ pragma solidity ^0.8.26;
 import {ERC7984} from "../ERC7984.sol";
 
 /// @title ERC7984TxOriginInputs
-/// @notice Lets an EOA spend its own encrypted input through a contract it calls, such as its Safe.
+/// @notice Lets an EOA spend its own on-chain encrypted input through a contract it calls, such as its Safe.
 /// @dev A Soda ciphertext is encrypted under an EOA's key, and the MPC handler accepts it when `tx.origin` is that
-///      EOA. A Safe is `msg.sender` but has no key of its own, so under the core's caller-only rule it cannot use the
-///      encrypted-input functions. This extension also accepts inputs owned by `tx.origin`.
+///      EOA. A Safe is `msg.sender` but has no key of its own, so under the core's caller-only rule it cannot use an
+///      `itUint256`. This extension also accepts those owned by `tx.origin`. A Safe does not need it for inputs
+///      validated off-chain, which any token accepts (see {ERC7984-_validateEncryptedInput}): prefer those.
 ///
 ///      The input only sets an amount: balances are still debited from `msg.sender` or an operator's holder. An EOA
 ///      that uses this extension must call only contracts it trusts.

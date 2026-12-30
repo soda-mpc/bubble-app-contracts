@@ -24,6 +24,14 @@ contract ERC7984OperatorMock {
         token.confidentialTransferFrom(from, to, moved);
     }
 
+    /// @notice Moves an amount the caller validated off-chain for itself, with this contract as the app, from the
+    ///         caller to `to`. How a contract takes its users' inputs: nobody else can spend them through it.
+    function moveInput(IERC7984 token, address to, bytes32 handle, bytes[] calldata signatures) external {
+        gtUint256 amount = MpcCore.verifyInput(gtUint256.wrap(uint256(handle)), signatures);
+        MpcCore.permitTransient(amount, address(token));
+        token.confidentialTransferFrom(msg.sender, to, handle);
+    }
+
     /// @dev The handle {moveAndDisclose} moved last.
     bytes32 public lastMoved;
 

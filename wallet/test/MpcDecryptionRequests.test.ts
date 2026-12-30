@@ -19,7 +19,7 @@ const PROXY_URL = process.env.PROXY_URL || defaultProxyUrl(hre.network.config.ch
 const RESULT_TIMEOUT_MS = 120_000;
 const coder = AbiCoder.defaultAbiCoder();
 /**
- * The error GCDecryptionVerifier reverts with, for a signature from an address that is not an MPC signer. Otherwise
+ * The error GCVerifier reverts with, for a signature from an address that is not an MPC signer. Otherwise
  * it returns false when the signatures fall short of the threshold, and the token reverts on its own.
  */
 const verifier = {

@@ -15,7 +15,8 @@ import {IERC7984Receiver} from "../../interfaces/IERC7984Receiver.sol";
 /// @dev Implements https://eips.ethereum.org/EIPS/eip-7984 on Soda:
 ///      - Pointers are `gtUint256` handles passed as `bytes32`. Each handle is guarded by the GCACL: whoever
 ///        reads or spends one needs a permit on it.
-///      - Encrypted inputs are Soda `itUint256` values: `data = abi.encode(itUint256)` and `amount = keccak256(data)`.
+///      - Encrypted inputs come in two forms (see {_validateEncryptedInput}): a Soda `itUint256` in `data`, named by
+///        its hash, or the handle of a value Bubble validated off-chain, with the evaluators' signatures in `data`.
 ///      - Abstract and proxy-ready: state lives in an ERC-7201 namespace, set up by {__ERC7984_init}.
 ///
 ///      Only the standard is here. Supply management (`_mint`/`_burn` are internal), wrapping, disclosure,
@@ -62,7 +63,7 @@ abstract contract ERC7984 is Initializable, ContextUpgradeable, ERC165Upgradeabl
     /// @dev `user` holds no GCACL rights on the handle `amount`. Use the variant that takes an encrypted input.
     error ERC7984UnauthorizedUseOfEncryptedAmount(bytes32 amount, address user);
 
-    /// @dev `amount` is not `keccak256(data)` for the encrypted input `data`.
+    /// @dev `amount` is neither `keccak256(data)` nor the handle of a 256-bit value (see {_validateEncryptedInput}).
     error ERC7984InvalidEncryptedInput(bytes32 amount);
 
     /// @dev The encrypted input belongs to `owner`, who may not spend it in this call (see {_isAuthorizedInputOwner}).
@@ -165,7 +166,7 @@ abstract contract ERC7984 is Initializable, ContextUpgradeable, ERC165Upgradeabl
     }
 
     /// @inheritdoc IERC7984
-    /// @dev `data` is `abi.encode(itUint256)` and `amount` is `keccak256(data)`.
+    /// @dev `amount` and `data` take either form {_validateEncryptedInput} describes.
     function confidentialTransfer(address to, bytes32 amount, bytes calldata data) public virtual returns (bytes32) {
         return _toBytes32(_transfer(_msgSender(), to, _validateEncryptedInput(amount, data)));
     }
@@ -377,21 +378,40 @@ abstract contract ERC7984 is Initializable, ContextUpgradeable, ERC165Upgradeabl
     // Internal: input validation
     // ---------------------------------------------------------------------------------------------
 
-    /// @dev Turns the encrypted input (`amount`, `data`) into a handle this contract can use.
-    ///      `data` is `abi.encode(itUint256)` and `amount` must be `keccak256(data)`, so the pointer names the input.
-    ///      The input's owner must pass {_isAuthorizedInputOwner}.
+    /// @dev Turns the encrypted input (`amount`, `data`) into a handle this contract can use. Two forms:
+    ///      - on-chain: `data` is `abi.encode(itUint256)` and `amount` is `keccak256(data)`, so the pointer names the
+    ///        input. The input's owner must pass {_isAuthorizedInputOwner};
+    ///      - off-chain: `amount` is the handle Bubble's `ValidateCiphertext` returned for the caller ({_msgSender}) as
+    ///        `account` and this token as `app`, and `data` is `abi.encode(bytes[])`, the evaluators' signatures over
+    ///        it. The caller needs no Bubble key, so it can be a smart account such as a Safe. The handle proven is
+    ///        the handle used.
+    ///
+    ///      Two rules for off-chain inputs:
+    ///      - A contract must not pass on an input it took from its own caller. Its user validates the input with
+    ///        that contract as `app`. The contract runs `MpcCore.verifyInput`, which ties the input to the user,
+    ///        permits the handle to this token (`MpcCore.permitTransient`) and calls the overload without `data`.
+    ///        A Safe's own transactions and an `ERC7984Forwarder` need none of this: each call is authorized by
+    ///        signature and runs once. A Safe module that takes inputs from its callers does.
+    ///      - An app should validate a new input for every call.
     function _validateEncryptedInput(bytes32 amount, bytes calldata data) internal virtual returns (gtUint256) {
-        if (keccak256(data) != amount) revert ERC7984InvalidEncryptedInput(amount);
-        itUint256 memory input = abi.decode(data, (itUint256));
-        if (!_isAuthorizedInputOwner(input.userAddress)) {
-            revert ERC7984UnauthorizedInputOwner(input.userAddress, _msgSender());
+        if (keccak256(data) == amount) {
+            itUint256 memory input = abi.decode(data, (itUint256));
+            if (!_isAuthorizedInputOwner(input.userAddress)) {
+                revert ERC7984UnauthorizedInputOwner(input.userAddress, _msgSender());
+            }
+            return MpcCore.validateCiphertext(input);
         }
-        return MpcCore.validateCiphertext(input);
+
+        // MpcCore checks the type too. Here, so that a mismatched on-chain input gets this token's own error.
+        if (uint8(uint256(amount) >> 24) != uint8(MpcCore.MPC_TYPE.SUINT256_T)) revert ERC7984InvalidEncryptedInput(amount);
+        // Not MpcCore.verifyInput: it names msg.sender, which is the forwarder on a forwarded call.
+        return MpcCore.verifyInputForAccount(_toGtUint256(amount), _msgSender(), abi.decode(data, (bytes[])));
     }
 
-    /// @dev Whether an encrypted input owned by `owner` may be spent in this call. The core accepts the direct
-    ///      caller only. Extensions may widen it, e.g. `ERC7984TxOriginInputs` for
-    ///      Safes.
+    /// @dev Whether an on-chain input (`itUint256`) owned by `owner` may be spent in this call. The core accepts the
+    ///      caller only. Extensions may widen it, e.g. `ERC7984TxOriginInputs`. Off-chain inputs do not come here:
+    ///      they are always the caller's, so an extension that restricts inputs must override
+    ///      {_validateEncryptedInput}.
     function _isAuthorizedInputOwner(address owner) internal view virtual returns (bool) {
         return owner == _msgSender();
     }
