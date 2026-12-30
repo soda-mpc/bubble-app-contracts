@@ -58,7 +58,7 @@ Token and note pool addresses for every network are listed in the [developer gui
 
 ## Security review
 
-The ERC-7984 token contracts went through a security review with **no blocking issues**. The review was cross-checked across four AI model reviews: Astra 6.2, Claude Fable 5.2, Claude Mythos 5.2 and Grok. Every Critical, High and Low issue found in the reviewed scope is fixed, and the fixes are live on the seven live mainnets (Ethereum, Arbitrum One, Polygon PoS, Avalanche C-Chain, Celo, Robinhood Chain and XDC Network).
+The ERC-7984 token contracts went through a security review with **no blocking issues**. The review was cross-checked across four AI model reviews: Astra 6.2, Claude Fable 5.2, Claude Mythos 5.2 and Grok. The 1 Critical, 2 High and 1 Low issues found in the reviewed scope are fixed, and the fixes are live on the six mainnets checked on December 27, 2026 (Ethereum, Arbitrum One, Polygon PoS, Avalanche C-Chain, Celo and Robinhood Chain). XDC Network, deployed on December 28, 2026, uses the same token, note pool and Soda MPC network contract implementations as Avalanche C-Chain and Robinhood Chain, apart from chain-specific settings. 1 Medium, 4 Low and 6 informational items remain open; see the audit report.
 
 [Read the security review (PDF)](https://www.sodalabs.xyz/api/content-asset/assets/reports/Soda-Labs-ERC-7984-Audit-Report-Public.pdf)
 
