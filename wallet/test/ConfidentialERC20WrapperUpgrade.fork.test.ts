@@ -13,6 +13,7 @@ import hre from "hardhat";
 import { AbiCoder, Contract, Wallet, ZeroHash, getAddress, toBeHex } from "ethers";
 
 import deployments from "../scripts/deployments/sepolia.json";
+import { checkAcl, readState, upgradedTo } from "../scripts/upgrade-utils";
 import { defaultProxyUrl, getUserKeyViaProxy } from "./helpers/bubbleCryptoTransport";
 import { signExecuteWithAuthorization } from "./helpers/gaslessAuth";
 import { SafeTx, createSafe, execCalldata, signSafeTx } from "./helpers/safe";
@@ -46,52 +47,44 @@ const encodeSignatures = (signatures: string[]) => AbiCoder.defaultAbiCoder().en
     return token.connect(await hre.ethers.getSigner(owner));
   }
 
-  /** Every getter without arguments, so that a new one is covered too. */
-  async function getters(token: any): Promise<Record<string, string>> {
-    const fns = token.interface.fragments.filter((f: any) => f.type === "function" && f.constant && f.inputs.length === 0);
-    const entries: [string, string][] = [];
-    for (const f of fns) {
-      entries.push([f.name, await token[f.format()]().then((v: any) => String(v), (e: any) => `reverts ${e.revert?.name ?? e.data}`)]);
-    }
-    return Object.fromEntries(entries);
-  }
-
   const transferRevert = (token: any, from: string, args: unknown[]) =>
     revertOf(provider, { from, to: d.token, data: token.interface.encodeFunctionData(TRANSFER, args) }, [token.interface]);
 
   it("upgrades, keeps its state, and can be rolled back", async function () {
     const token: any = await hre.ethers.getContractAt("ConfidentialERC20Wrapper", d.token, stranger);
     const previous = await implementationOf(provider, d.token);
-    expect(previous).to.equal(getAddress(deployments.confidentialFactory.tokenImplementation));
-    const before = await getters(token);
+    expect(previous).to.equal(getAddress(d.implementation));
+    await checkAcl(token, chainId);
+    await expect(checkAcl(token, 1)).to.be.rejectedWith("does not use this source's gcAcl");
+    const before = await readState(token);
     expect(before.owner).to.equal(getAddress(d.owner));
     expect(before.trustedForwarder).to.equal(getAddress(d.tokenForwarder));
 
     // A 256-bit handle with signatures that no evaluator made.
     const handle = toBeHex((1n << 200n) | (6n << 24n), 32);
     const forged = encodeSignatures(await Promise.all([1, 2].map(() => Wallet.createRandom().signMessage("forged"))));
-    expect(await transferRevert(token, stranger.address, [stranger.address, handle, forged])).to.equal("ERC7984InvalidEncryptedInput");
 
     await expect(token.upgradeToAndCall(next, "0x")).to.be.revertedWithCustomError(token, "OwnableUnauthorizedAccount");
 
     const owned = await asOwner(token);
     const receipt = await (await owned.upgradeToAndCall(next, "0x")).wait();
     expect(await implementationOf(provider, d.token)).to.equal(next);
+    expect(upgradedTo(receipt, token)).to.equal(next);
     // The upgrade writes the implementation slot and nothing else, so every balance, operator and block stays.
     // StorageLayout.test.ts checks that the new code reads them from the same places.
     const trace: any = await hre.network.provider.send("debug_traceTransaction", [receipt.hash, { disableMemory: true, disableStorage: true }]);
     const writes = trace.structLogs.filter((l: any) => l.op === "SSTORE").map((l: any) => BigInt("0x" + l.stack[l.stack.length - 1].replace(/^0x/, "")));
     expect(writes).to.deep.equal([BigInt(IMPLEMENTATION_SLOT)]);
-    expect(await getters(token)).to.deep.equal(before);
+    expect(await readState(token)).to.deep.equal(before);
 
-    // The new form now reaches the chain's own verifier, which refuses the forgery.
+    // An input validated off-chain reaches the chain's own verifier, which refuses the forgery.
     expect(await transferRevert(token, stranger.address, [stranger.address, handle, forged])).to.equal("InvalidSigner");
     const config = { underlying: d.underlying, name: "x", symbol: "x", contractURI: "", owner: stranger.address, pauser: stranger.address, underlyingDenyListSelector: "0x00000000" };
     await expect(token.initialize(config, stranger.address)).to.be.revertedWithCustomError(token, "InvalidInitialization");
 
     await (await owned.upgradeToAndCall(previous, "0x")).wait();
     expect(await implementationOf(provider, d.token)).to.equal(previous);
-    expect(await getters(token)).to.deep.equal(before);
+    expect(await readState(token)).to.deep.equal(before);
   });
 
   it("once upgraded, serves a 2-of-2 Safe and a gasless holder", async function () {
@@ -104,7 +97,7 @@ const encodeSignatures = (signatures: string[]) => AbiCoder.defaultAbiCoder().en
     const safe: Contract = await createSafe(stranger, owners.map((o) => o.address), 2);
     const safeAddress = await safe.getAddress();
 
-    // Balances made by the old implementation, spent under the new one.
+    // Balances made by the deployed implementation, spent under the new one.
     await (await tusdc.mint(stranger.address, 1500n)).wait();
     await (await tusdc.approve(d.token, 1500n)).wait();
     await (await token.wrap(safeAddress, 1000n)).wait();

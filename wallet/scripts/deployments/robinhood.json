@@ -25,7 +25,10 @@
       "contractURI": "",
       "factory": "0x282340315eEbd60EeB49afa09b46b4CD81989E44",
       "blockNumber": 139426191,
-      "transactionHash": "0x282c1438d9040ee0859f7fca151d34b6049a753b89a1527a51c211293e77e743"
+      "transactionHash": "0x282c1438d9040ee0859f7fca151d34b6049a753b89a1527a51c211293e77e743",
+      "implementation": "0xFd4f1C39D1f95EE691Cd3Ee76426832c110893cf",
+      "upgradeBlockNumber": 149840996,
+      "upgradeTransactionHash": "0x5212f1985fe2c4f2a96d8e722ce91f0b00db7cd6ddc4bad78c473e0d3782a1c4"
     },
     "cWETH": {
       "token": "0xB48A192f6EEde2E29FEd975f34C1DeBA94Fe9Ea6",
@@ -42,7 +45,10 @@
       "contractURI": "",
       "factory": "0x282340315eEbd60EeB49afa09b46b4CD81989E44",
       "blockNumber": 139426219,
-      "transactionHash": "0xeab393759d899d1bc57ce21be6b238a79a8ddc188d2d9bfbb151d3784f1bc2e1"
+      "transactionHash": "0xeab393759d899d1bc57ce21be6b238a79a8ddc188d2d9bfbb151d3784f1bc2e1",
+      "implementation": "0xFd4f1C39D1f95EE691Cd3Ee76426832c110893cf",
+      "upgradeBlockNumber": 149841613,
+      "upgradeTransactionHash": "0x25ae1eb7744f3d30b159e869b3fcf8d1a4ea87a98e14573dbf936fc307cb9084"
     },
     "ccbBTC": {
       "token": "0xF239a4eC22ada60A8bbf486db0a1C9642e13D284",
@@ -59,7 +65,10 @@
       "contractURI": "",
       "factory": "0x282340315eEbd60EeB49afa09b46b4CD81989E44",
       "blockNumber": 139426242,
-      "transactionHash": "0xf78e86babf5c1ecaea0fb59128a05e2bf5dfacf46bbe1d16ba80fb5465d71ea7"
+      "transactionHash": "0xf78e86babf5c1ecaea0fb59128a05e2bf5dfacf46bbe1d16ba80fb5465d71ea7",
+      "implementation": "0xFd4f1C39D1f95EE691Cd3Ee76426832c110893cf",
+      "upgradeBlockNumber": 149841654,
+      "upgradeTransactionHash": "0xd2465b7b853611c3d197f36a813004778d14cd1752409aa82e4024ee202628ff"
     }
   }
 }

@@ -22,6 +22,7 @@
     "create:confidential-token:robinhood": "hardhat run scripts/create-confidential-token.ts --network robinhood",
     "deploy:confidential-factory:xdc": "hardhat run scripts/deploy-confidential-factory.ts --network xdc",
     "create:confidential-token:xdc": "hardhat run scripts/create-confidential-token.ts --network xdc",
+    "upgrade:confidential-token": "npm run test:layout && hardhat run scripts/upgrade-confidential-token.ts",
     "test": "hardhat test",
     "test:erc7984:arbitrum-sepolia": "hardhat test test/ERC7984.test.ts test/ERC7984Observers.test.ts test/MpcDecryptionRequests.test.ts test/ERC7984ERC20Wrapper.test.ts test/ERC7984ERC20WrapperDenylist.test.ts test/ERC7984ERC20WrapperRecovery.test.ts test/ERC7984Disclosure.test.ts test/ERC7984ERC20WrapperPausable.test.ts test/ERC7984NotePool.test.ts test/ERC7984NotePoolGasless.test.ts test/ERC7984Gasless.test.ts test/ERC7984GaslessExtensions.test.ts test/ERC7984ERC20WrapperPermit.test.ts test/ConfidentialERC20WrapperFactory.test.ts --network sepolia-arbitrum",
     "test:offchain-input:arbitrum-sepolia": "hardhat test test/ERC7984OffchainInput.test.ts --network sepolia-arbitrum",

@@ -40,6 +40,10 @@ export interface ConfidentialTokenDeployment {
   factory: string;
   blockNumber: number;
   transactionHash: string;
+  /** Written by upgrade-confidential-token.ts. Without it, the token runs the factory's `tokenImplementation`. */
+  implementation?: string;
+  upgradeBlockNumber?: number;
+  upgradeTransactionHash?: string;
 }
 
 /**

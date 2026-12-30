@@ -2,7 +2,7 @@
  * Shared test harness: delays, receipt parsing, the GCACL contract and unsigned ITs.
  * Transport + crypto (proxy HTTP, encrypt/decrypt message prep): sibling `bubbleCryptoTransport.ts` in this folder.
  */
-import { Contract, ZeroAddress, getAddress } from "ethers";
+import { Contract, ZeroAddress } from "ethers";
 import type { HDNodeWallet, Interface, Provider, Wallet } from "ethers";
 import { bubbleAddress } from "./bubbleAddresses";
 import { prepareMessageForBubble256 } from "./bubbleCryptoTransport";
@@ -20,13 +20,7 @@ export async function delay(ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** keccak256("eip1967.proxy.implementation") - 1 */
-export const IMPLEMENTATION_SLOT = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
-
-/** The implementation an ERC-1967 proxy points to. */
-export async function implementationOf(provider: Provider, proxy: string): Promise<string> {
-  return getAddress("0x" + (await provider.getStorage(proxy, IMPLEMENTATION_SLOT)).slice(26));
-}
+export { IMPLEMENTATION_SLOT, implementationOf } from "../../scripts/upgrade-utils";
 
 /**
  * The errors of Bubble's GCVerifier, which its callers pass up; only their ABI is used. A signature over another

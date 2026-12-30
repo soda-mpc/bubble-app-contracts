@@ -25,7 +25,10 @@
       "contractURI": "",
       "factory": "0x0eFaE04db86854eEd788A68c3e2c699a5d5F4fC7",
       "blockNumber": 85021424,
-      "transactionHash": "0xd8a5dbe66c47038739f043bfe726c7576937e2c9dfadfa87ffccb65ff5d66407"
+      "transactionHash": "0xd8a5dbe66c47038739f043bfe726c7576937e2c9dfadfa87ffccb65ff5d66407",
+      "implementation": "0x49A8bD2BdDAe59002682e5309D8f3143915F352E",
+      "upgradeBlockNumber": 86740950,
+      "upgradeTransactionHash": "0x9a9fb35be79695f141ad887481d6d2a068a2fecd32fd28b62fb28e3fc00cc0d1"
     },
     "cUSDT": {
       "token": "0x58B42c6eC5F51f36c2AA30551bB46f74Be347aCc",
@@ -42,7 +45,10 @@
       "contractURI": "",
       "factory": "0x0eFaE04db86854eEd788A68c3e2c699a5d5F4fC7",
       "blockNumber": 85021427,
-      "transactionHash": "0x217f8e26f486651943fdc92bc62aa45562fac39317d78f8a9570a10c49dafc81"
+      "transactionHash": "0x217f8e26f486651943fdc92bc62aa45562fac39317d78f8a9570a10c49dafc81",
+      "implementation": "0x49A8bD2BdDAe59002682e5309D8f3143915F352E",
+      "upgradeBlockNumber": 86740859,
+      "upgradeTransactionHash": "0xacee9bd92b2ae7789c7b49eb8f99f5816bd69d029e6fa4ddb2b0732c0726dfa4"
     },
     "cWETH": {
       "token": "0xda7defC9c197FbB5F0AFa8f02D6d0d43C4D50879",
@@ -59,7 +65,10 @@
       "contractURI": "",
       "factory": "0x0eFaE04db86854eEd788A68c3e2c699a5d5F4fC7",
       "blockNumber": 85021431,
-      "transactionHash": "0x194d26099c2c5537e310a9d8add3d2dab388f1db8ca3c013406e9959a604ed4e"
+      "transactionHash": "0x194d26099c2c5537e310a9d8add3d2dab388f1db8ca3c013406e9959a604ed4e",
+      "implementation": "0x49A8bD2BdDAe59002682e5309D8f3143915F352E",
+      "upgradeBlockNumber": 86740944,
+      "upgradeTransactionHash": "0x7c7212431231d39721a7e45251c753dcb66aaa10bd928017facafa4b0f91e524"
     },
     "cWBTC": {
       "token": "0x0038DB9c57F73FBFD0b7d92C7F3C448561A5a37d",
@@ -76,7 +85,10 @@
       "contractURI": "",
       "factory": "0x0eFaE04db86854eEd788A68c3e2c699a5d5F4fC7",
       "blockNumber": 85021435,
-      "transactionHash": "0xd10d17b93762a87433479dfbdc1fa9db67d63f5adf33918adab3713b1101ef40"
+      "transactionHash": "0xd10d17b93762a87433479dfbdc1fa9db67d63f5adf33918adab3713b1101ef40",
+      "implementation": "0x49A8bD2BdDAe59002682e5309D8f3143915F352E",
+      "upgradeBlockNumber": 86740938,
+      "upgradeTransactionHash": "0x74cf01e87f02da98657a5b37004a67185a9397b8411e3259e20367dcc93500a7"
     },
     "cG$": {
       "token": "0x9b58A8555F347E1815ad1Baebf7F7b45a27d9bc6",
@@ -93,7 +105,10 @@
       "contractURI": "",
       "factory": "0x0eFaE04db86854eEd788A68c3e2c699a5d5F4fC7",
       "blockNumber": 85021439,
-      "transactionHash": "0x01bd9e9c7f320c0bdd103161c17e432ea2560f1ec2b75bb07d870660dbbe7283"
+      "transactionHash": "0x01bd9e9c7f320c0bdd103161c17e432ea2560f1ec2b75bb07d870660dbbe7283",
+      "implementation": "0x49A8bD2BdDAe59002682e5309D8f3143915F352E",
+      "upgradeBlockNumber": 86740956,
+      "upgradeTransactionHash": "0x5f4bd9ac1e8a2805b7f46992cc1d82b164bc2e64d6e7381db59508d1301570a8"
     }
   }
 }
