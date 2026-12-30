@@ -65,11 +65,12 @@ function handleHexForLog(fullHandleHex: string): string {
  * with `defaultProxyUrl(chainId)`; PROXY_URL overrides both. */
 export const DEFAULT_PROXY_URL = "https://proxy.testnet.bubble.sodalabs.xyz";
 
-/** The HTTP proxy of the Bubble mainnet deployments (Ethereum, Polygon, Arbitrum One, Celo, Avalanche, Robinhood Chain). */
+/** The HTTP proxy of the Bubble mainnet deployments (Ethereum, Polygon, Arbitrum One, Celo, Avalanche, Robinhood
+ * Chain, XDC Network). */
 export const MAINNET_PROXY_URL = "https://proxy.bubble.sodalabs.xyz";
 
-/** Bubble mainnets: Ethereum, Polygon, Arbitrum One, Celo, Avalanche C-Chain, Robinhood Chain. */
-export const MAINNET_CHAIN_IDS: ReadonlySet<number> = new Set([1, 137, 42161, 42220, 43114, 4663]);
+/** Bubble mainnets: Ethereum, Polygon, Arbitrum One, Celo, Avalanche C-Chain, Robinhood Chain, XDC Network. */
+export const MAINNET_CHAIN_IDS: ReadonlySet<number> = new Set([1, 137, 42161, 42220, 43114, 4663, 50]);
 
 /** Bubble chains served by the testnet proxy: Sepolia and Arbitrum Sepolia. A test checks that no chain is in
  * both sets. */

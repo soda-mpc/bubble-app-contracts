@@ -54,8 +54,15 @@ describe("defaultProxyUrl", function () {
     }
   });
 
+  it("lists every public chain of BubbleAddresses.sol", function () {
+    for (const [name, id] of bubbleChainConstants()) {
+      if (name === "CHAIN_PRIVATE_ETHEREUM") continue;
+      expect(MAINNET_CHAIN_IDS.has(id) || TESTNET_PROXY_CHAIN_IDS.has(id), name).to.equal(true);
+    }
+  });
+
   it("uses the mainnet proxy only on Bubble mainnets", function () {
-    for (const id of [1, 137, 42161, 42220, 43114, 4663]) expect(defaultProxyUrl(id), `${id}`).to.equal(MAINNET_PROXY_URL);
+    for (const id of MAINNET_CHAIN_IDS) expect(defaultProxyUrl(id), `${id}`).to.equal(MAINNET_PROXY_URL);
     for (const id of [11155111, 421614, 31337, 0]) expect(defaultProxyUrl(id), `${id}`).to.equal(DEFAULT_PROXY_URL);
   });
 });

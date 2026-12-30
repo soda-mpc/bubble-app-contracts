@@ -14,7 +14,7 @@ import dotenv from "dotenv";
 import { decryptValueViaProxy, defaultProxyUrl, getUserKeyViaProxy } from "./helpers/bubbleCryptoTransport";
 import { erc7984Input } from "./helpers/erc7984";
 import { signExecuteWithAuthorization, signPermit, signTransientInsertPermission } from "./helpers/gaslessAuth";
-import { DELAY_BALANCE_SYNC_MS, delay, findEventsInReceipt, getGcAclAddress, getGcAclContract } from "./helpers/testHelpers";
+import { DELAY_BALANCE_SYNC_MS, delay, findEventsInReceipt, getGcAclAddress, getGcAclContract, implementationOf } from "./helpers/testHelpers";
 
 dotenv.config();
 
@@ -29,8 +29,6 @@ const TRANSFER_INPUT = "confidentialTransfer(address,bytes32,bytes)";
 const TRANSFER_AND_CALL_INPUT = "confidentialTransferAndCall(address,bytes32,bytes,bytes)";
 const POOL_INITIALIZE = "initialize(address,address,uint32,address)";
 const POOL_INITIALIZE_3 = "initialize(address,address,uint32)";
-/** keccak256("eip1967.proxy.implementation") - 1 */
-const IMPLEMENTATION_SLOT = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
 
 type Party = { signer: any; address: string; key: Buffer };
 type Config = {
@@ -172,11 +170,6 @@ describe("ConfidentialERC20WrapperFactory", function () {
     expect(await hre.ethers.provider.getBalance(temp.address), "temp holds gas").to.equal(0n);
   }
 
-  async function implementationOf(proxy: string): Promise<string> {
-    const word = await hre.ethers.provider.getStorage(proxy, IMPLEMENTATION_SLOT);
-    return hre.ethers.getAddress("0x" + word.slice(26));
-  }
-
   // --- deployment ----------------------------------------------------------------------------
 
   describe("deployment", function () {
@@ -208,8 +201,8 @@ describe("ConfidentialERC20WrapperFactory", function () {
       poolForwarder = await hre.ethers.getContractAt("ERC7984Forwarder", poolForwarderAddr, alice.signer);
 
       // Each proxy runs the factory's implementation.
-      expect(await implementationOf(tokenAddr)).to.equal(await tokenImplementation.getAddress());
-      expect(await implementationOf(poolAddr)).to.equal(await poolImplementation.getAddress());
+      expect(await implementationOf(hre.ethers.provider, tokenAddr)).to.equal(await tokenImplementation.getAddress());
+      expect(await implementationOf(hre.ethers.provider, poolAddr)).to.equal(await poolImplementation.getAddress());
 
       // The token, as configured.
       expect(await token.name()).to.equal(NAME);
@@ -400,7 +393,7 @@ describe("ConfidentialERC20WrapperFactory", function () {
 
       const balance = await token.confidentialBalanceOf(temp.address);
       await (await token.upgradeToAndCall(nextAddress, "0x")).wait();
-      expect(await implementationOf(tokenAddress)).to.equal(nextAddress);
+      expect(await implementationOf(hre.ethers.provider, tokenAddress)).to.equal(nextAddress);
       expect(await token.name()).to.equal(NAME);
       expect(await token.trustedForwarder()).to.equal(await tokenForwarder.getAddress());
       expect(await token.confidentialBalanceOf(temp.address)).to.equal(balance);

@@ -12,8 +12,9 @@ import {ERC7984ForwarderContext} from "../../../utils/ERC7984ForwarderContext.so
 ///         An EOA can transfer, set operators and unwrap without ever holding gas.
 /// @dev What a forwarded call can do, as the signer:
 ///      - the encrypted-input overloads: the input must be the signer's own (never `tx.origin`'s, which is the
-///        relayer). The MPC network accepts it while the relayer is `tx.origin` only under the signer's GCACL insert
-///        grant, which the forwarder has the token consume through {consumeInsertGrant} right before the call;
+///        relayer). An input validated off-chain for the signer needs nothing more. The MPC network accepts an
+///        `itUint256` while the relayer is `tx.origin` only under the signer's GCACL insert grant, which the
+///        forwarder has the token consume through {consumeInsertGrant} right before the call;
 ///      - the handle overloads, for handles the signer holds persistent rights on and this token can already use
 ///        (any handle this token created: balances, transferred amounts). A forwarded call cannot carry the
 ///        signer's transient permit to this token, so a foreign handle reverts with

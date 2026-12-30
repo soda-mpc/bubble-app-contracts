@@ -2,7 +2,7 @@
 pragma solidity ^0.8.26;
 
 import "@sodalabs/bubble-core-contracts/contracts/bubble/MpcCore.sol";
-import {GCDecryptionVerifier} from "@sodalabs/bubble-core-contracts/contracts/bubble/MpcInterface.sol";
+import {GCVerifier} from "@sodalabs/bubble-core-contracts/contracts/bubble/MpcInterface.sol";
 import {BubbleAddresses} from "@sodalabs/bubble-core-contracts/contracts/bubble/BubbleAddresses.sol";
 
 /// @title MpcDecryptionRequests
@@ -93,7 +93,7 @@ abstract contract MpcDecryptionRequests {
         delete $.handles[requestId];
         delete $.callbacks[requestId];
 
-        bool valid = GCDecryptionVerifier(BubbleAddresses.gcDecryptionVerifier()).verifyDecryptionSignatures(
+        bool valid = GCVerifier(BubbleAddresses.gcDecryptionVerifier()).verifyDecryptionSignatures(
             handles, outputs, signatures
         );
         if (!valid) revert MpcDecryptionInvalidSignatures(requestId);
