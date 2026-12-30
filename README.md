@@ -21,7 +21,7 @@
 
 ## Overview
 
-This repository contains Soda Labs' implementation of [ERC-7984](https://eips.ethereum.org/EIPS/eip-7984), the confidential token standard. Balances and transfer amounts stay encrypted on-chain, and computation on those encrypted values is carried out by the Soda Labs Bubble MPC network, which is built on garbled circuits over standard cryptography (AES and SHA-256).
+This repository contains Soda Labs' implementation of [ERC-7984](https://eips.ethereum.org/EIPS/eip-7984), the confidential token standard. Balances and transfer amounts stay encrypted on-chain, and computation on those encrypted values is carried out by the Soda Labs Bubble MPC network, which is built on garbled circuits using standard AES.
 
 Holders can wrap a standard ERC-20 into its confidential twin, transfer confidentially, and unwrap back to the underlying token. Privacy stays on your terms: holders can authorize disclosure of their own balances when they choose to.
 
@@ -31,7 +31,7 @@ Contract development, compilation, tests and deployments live in [`wallet/`](wal
 
 | Path | Contents |
 | --- | --- |
-| [`wallet/contracts/token/ERC7984/`](wallet/contracts/token/ERC7984/) | The ERC-7984 core token (`ERC7984.sol`) and its extensions: ERC-20 wrapper, gasless transfers, encrypted inputs, observers, total-supply observer, disclosure, denylist, pause and recovery |
+| [`wallet/contracts/token/ERC7984/`](wallet/contracts/token/ERC7984/) | The ERC-7984 core token (`ERC7984.sol`) and its extensions: ERC-20 wrapper, gasless transfers, encrypted inputs, observers, total-supply observer, disclosure, denylist, pause and recovery. The observers, total-supply observer and disclosure extensions exist in the library but are not enabled on Soda's deployed tokens; holders grant view access through the on-chain ACL |
 | [`wallet/contracts/ConfidentialERC20Wrapper.sol`](wallet/contracts/ConfidentialERC20Wrapper.sol) | The production confidential token: an ERC-7984 wrapper around an underlying ERC-20 |
 | [`wallet/contracts/ConfidentialERC20WrapperFactory.sol`](wallet/contracts/ConfidentialERC20WrapperFactory.sol) | Factory that deploys a confidential token, its note pool and their gasless forwarders |
 | [`wallet/contracts/notes/ERC7984NotePool.sol`](wallet/contracts/notes/ERC7984NotePool.sol) | Note pool for confidential notes, with a gasless extension |
@@ -58,7 +58,7 @@ Token and note pool addresses for every network are listed in the [developer gui
 
 ## Security review
 
-The ERC-7984 token contracts went through a security review with **no blocking issues**. The review was cross-checked across four AI model reviews: Astra 6.2, Claude Fable 5.2, Claude Mythos 5.2 and Grok. Every Critical, High and Low issue found in the reviewed scope is fixed, and the fixes are live on the six mainnets live at the time (Ethereum, Arbitrum One, Polygon, Celo, Avalanche and Robinhood Chain).
+The ERC-7984 token contracts went through a security review with **no blocking issues**. The review was cross-checked across four AI model reviews: Astra 6.2, Claude Fable 5.2, Claude Mythos 5.2 and Grok. The 1 Critical, 2 High and 1 Low issues found in the reviewed scope are fixed, and the fixes are live on the six mainnets checked on December 27, 2026 (Ethereum, Arbitrum One, Polygon PoS, Avalanche C-Chain, Celo and Robinhood Chain). XDC Network, deployed on December 28, 2026, uses the same token, note pool and Soda MPC network contract implementations as Avalanche C-Chain and Robinhood Chain, apart from chain-specific settings. 1 Medium, 4 Low and 6 informational items remain open; see the audit report.
 
 [Read the security review (PDF)](https://www.sodalabs.xyz/api/content-asset/assets/reports/Soda-Labs-ERC-7984-Audit-Report-Public.pdf)
 
