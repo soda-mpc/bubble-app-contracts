@@ -107,6 +107,7 @@ When bumping any pinned package, re-run `npm install`, `npm run compile`, and th
 | `NOTE_CONFIRMATIONS=50 npm run create:confidential-token:robinhood` | Create a token on Robinhood Chain (settings in the script's header) |
 | `MIN_NOTE_CONFIRMATIONS=3 npm run deploy:confidential-factory:xdc` | The same deployment on XDC Network (about 3 s blocks; finality usually 2 blocks behind, 3 at times) |
 | `NOTE_CONFIRMATIONS=5 npm run create:confidential-token:xdc` | Create a token on XDC Network (settings in the script's header) |
+| `SYMBOL=<symbol> npm run upgrade:confidential-token -- --network <network>` | Upgrade a recorded token to this source's `ConfidentialERC20Wrapper` (settings in the script's header). New tokens need it too: the factories create them on the implementation recorded as `tokenImplementation`, which does not take inputs validated off-chain |
 
 A note is released to its owner `NOTE_CONFIRMATIONS` blocks after its mint. The pool owner can change the count
 for new notes with `setNoteConfirmations`; `MIN_NOTE_CONFIRMATIONS` is fixed in the pool implementation.

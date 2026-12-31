@@ -2,8 +2,8 @@
  * Off-chain validated inputs in the standard ERC-7984 `(amount, data)` functions: `amount` is the handle and
  * `data` the evaluators' signatures. A real 2-of-2 Safe (official v1.4.1) spends with one standard call.
  *
- * The token starts on the `ConfidentialERC20Wrapper` implementation live on Arbitrum Sepolia and is upgraded to this
- * branch's, as the deployed tokens would be. The Safe's owners and the gasless holder never hold ETH.
+ * The token starts on the `ConfidentialERC20Wrapper` implementation of the Arbitrum Sepolia factory and is upgraded to
+ * this branch's, as the deployed tokens were. The Safe's owners and the gasless holder never hold ETH.
  *
  *   npm run test:offchain-input:arbitrum-sepolia
  */

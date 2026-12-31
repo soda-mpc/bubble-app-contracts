@@ -107,6 +107,10 @@ async function main() {
   console.log("Pool:           ", pool);
   console.log("Pool forwarder: ", poolForwarder);
   console.log("\nWrote", deploymentPath);
+  console.log(
+    `\nThe token runs the factory's implementation. If that is older than this source, its owner upgrades it with\n` +
+      `SYMBOL='${config.symbol}' npm run upgrade:confidential-token -- --network ${networkName}`
+  );
   if (owner !== deployer.address) {
     console.log(`\n${owner} owns the token and the pool; the deployer holds no role.`);
   }
