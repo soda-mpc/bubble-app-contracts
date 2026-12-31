@@ -25,6 +25,8 @@ This repository contains Soda Labs' implementation of [ERC-7984](https://eips.et
 
 Holders can wrap a standard ERC-20 into its confidential twin, transfer confidentially, and unwrap back to the underlying token. Privacy stays on your terms: holders can authorize disclosure of their own balances when they choose to.
 
+The standard ERC-7984 calls with `(amount, data)` also accept an amount Bubble validated off-chain: `amount` is the returned handle and `data` is `abi.encode(bytes[])`, the evaluators' signatures, bound to the calling account and the token. A smart account such as a Safe can therefore spend confidential tokens without a Bubble key of its own, and relayed calls need no insert grant. The earlier on-chain `itUint256` input still works. The deployed tokens were upgraded to accept the off-chain form, and Ethereum cUSDT and cWBTC run the new implementation. A token newly created from a factory still needs that upgrade before it accepts off-chain inputs.
+
 ## What's in this repository
 
 Contract development, compilation, tests and deployments live in [`wallet/`](wallet/). See [`wallet/README.md`](wallet/README.md) for setup, scripts and the dependency pinning policy.

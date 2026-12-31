@@ -79,6 +79,21 @@ When bumping any pinned package, re-run `npm install`, `npm run compile`, and th
 
 `@openzeppelin/hardhat-upgrades` 3.x is the OpenZeppelin Contracts **v5** upgrades plugin line; it validates upgrades against the pinned `@openzeppelin/contracts*` versions in this project, not a separate OZ peer dependency.
 
+## Inputs validated off-chain
+
+The ERC-7984 overloads that take `(bytes32 amount, bytes data)` accept two input forms. The token tells them apart with `keccak256(data) == amount`. Both are handled by `_validateEncryptedInput` in [`contracts/token/ERC7984/ERC7984.sol`](contracts/token/ERC7984/ERC7984.sol), whose NatSpec describes them.
+
+| Form | `amount` | `data` | Check |
+| --- | --- | --- | --- |
+| On-chain | `keccak256(data)` | `abi.encode(itUint256)` | By default, the `itUint256` owner must be the calling account (`_msgSender()`) |
+| Validated off-chain | The handle Bubble returned | `abi.encode(bytes[])`, the evaluators' signatures | The handle must be a 256-bit value, and the signatures must bind it to the calling account (`_msgSender()`) and to this token |
+
+To prepare an off-chain input, a user encrypts the amount under their own AES key and signs a `ValidateCiphertext` request that names the `account` that will call the token and the `app`, which is the token. Bubble returns the handle and the signatures. The caller needs no Bubble key of its own, so it can be a smart account such as a Safe: an owner prepares the input for the Safe address, and the Safe spends it through its normal approved transaction, whoever submits it. A call relayed through the token's forwarder verifies the input for the signer the forwarder authenticated, with no insert grant.
+
+A contract that takes inputs from its own callers must not pass on the handle and signatures it received. Its user validates the input with that contract as `app`. The contract verifies the input itself with `MpcCore.verifyInput`, permits the handle to the token, and calls the overload without `data`. Nothing records a verified input, so the same handle and signatures verify again in a later call by the same account.
+
+The deployed tokens were upgraded to accept the off-chain form, and Ethereum cUSDT and cWBTC run the new implementation. The factories still deploy their original token implementation, so a token newly created from a factory needs the upgrade before it accepts off-chain inputs.
+
 ## Common scripts
 
 | Script | Purpose |
